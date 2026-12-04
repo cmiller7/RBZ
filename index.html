@@ -2,8 +2,23 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Harbor Cruise</title>
+<meta name="description" content="Tap the sedans and boats cruising past the roast beef shop and pizza place to make them honk, quack and boing.">
+<meta name="theme-color" content="#ff5a3c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="32x32" href="icons/favicon-32.png">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Harbor Cruise">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Harbor Cruise">
+<meta property="og:description" content="Tap the sedans and boats to make them honk, quack and boing.">
+<meta property="og:image" content="https://cmiller7.github.io/RBZ/icons/icon-512.png">
+<meta property="og:url" content="https://cmiller7.github.io/RBZ/">
+<meta name="twitter:card" content="summary">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
 <style>
@@ -22,7 +37,7 @@ h1{font:400 clamp(32px,5vw,50px)/1.05 "Lilita One",Impact,sans-serif;margin:0;te
 </head>
 <body>
 <style>
-header{padding:20px max(4vw,16px) 12px;display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:1400px;margin:auto}
+header{padding:max(20px,env(safe-area-inset-top)) max(4vw,16px,env(safe-area-inset-right)) 12px max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:6px 18px;align-items:baseline;max-width:1400px;margin:auto}
 header p{margin:0;opacity:.8}
 .stage{position:relative;height:clamp(360px,64vh,640px);background:#ffcf8a;touch-action:manipulation}
 .stage canvas{position:absolute;inset:0;width:100%;height:100%;cursor:pointer}
@@ -31,7 +46,7 @@ header p{margin:0;opacity:.8}
 <div class="stage" id="stage"><canvas id="cv" aria-label="Animated scene of white 1990s sedans and boats cruising past a roast beef shop and a pizza place"></canvas></div>
 
 <style>
-.deck{max-width:1400px;margin:auto;padding:16px max(4vw,16px) 32px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.deck{max-width:1400px;margin:auto;padding:16px max(4vw,16px,env(safe-area-inset-right)) max(32px,env(safe-area-inset-bottom)) max(4vw,16px,env(safe-area-inset-left));display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .deck button,.deck select{font:700 16px Nunito,sans-serif;min-height:44px;padding:0 16px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
 .deck button.big{background:var(--accent);border-color:var(--accent);color:#fff}
 .deck button[aria-pressed=true]{background:var(--teal);border-color:var(--teal);color:#fff}
@@ -229,6 +244,7 @@ $('spd').oninput=e=>spd=+e.target.value;
 const tog=(id,fn)=>$(id).onclick=e=>{const on=e.currentTarget.getAttribute('aria-pressed')!=='true';e.currentTarget.setAttribute('aria-pressed',on);fn(on);A()};
 tog('night',v=>night=v);tog('chaos',v=>chaos=v);tog('mute',v=>muted=v);
 }
+if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 </script>
 </body>
 </html>
