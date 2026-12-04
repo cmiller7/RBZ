@@ -1,0 +1,1012 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Glow</title>
+<link rel="artifact-thumbnail" href="thumb.png">
+<meta name="description" content="Glow: 30 seconds of gratitude a day, beautiful thank-you cards, and good news, themed for every month.">
+<meta name="theme-color" content="#0b2f2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday and tender: a kind friend, short and sincere, never preachy
+   IDEA a glass gratitude jar that fills with small lights and is redecorated each month
+   PICTURE the jar in a seasonal night scene; every entry is a glowing orb you can tap
+   COLOUR each month's own field (evergreen and berry in December), warm glow for the lights
+   TYPE Fredoka for display, Nunito for text
+   LAYOUT scene band across the top, two columns below on a laptop; one column and bottom tabs on a phone */
+:root{color-scheme:light dark;--deep:#0e3b36;--acc:#e63946;--glow:#ffe6a7;--soft:#f1f7f4;--sky1:#0b2f2b;--on:#fff;
+--bg:light-dark(var(--soft),color-mix(in srgb,var(--deep),#000 66%));
+--card:light-dark(#fff,color-mix(in srgb,var(--deep),#000 44%));
+--ink:light-dark(#1d1a1f,#f6f1ea);--mute:light-dark(#5d5860,#cbc3b9);
+--line:light-dark(color-mix(in srgb,var(--deep) 15%,#fff),color-mix(in srgb,#fff 13%,transparent));
+--tint:light-dark(color-mix(in srgb,var(--acc) 9%,#fff),color-mix(in srgb,var(--acc) 16%,transparent));
+--acci:light-dark(color-mix(in srgb,var(--acc),#000 30%),color-mix(in srgb,var(--acc),#fff 35%));--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body:has(.cardpage){overflow:hidden}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip;padding-bottom:calc(76px + env(safe-area-inset-bottom,0px))}
+h1,h2,h3{font-family:Fredoka,Nunito,sans-serif;font-weight:600;line-height:1.08;letter-spacing:-.01em;margin:0;text-wrap:balance}
+h1{font-size:clamp(32px,4.4vw,48px)}h2{font-size:24px}h3{font-size:19px}
+p{margin:0}
+a{color:var(--acci)}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{position:sticky;top:0;z-index:20;background:var(--sky1);color:#fff;display:flex;align-items:center;gap:16px;padding:10px max(5vw,16px);min-height:60px}
+.brand{display:flex;align-items:center;gap:10px;font:600 24px Fredoka,sans-serif;color:#fff;text-decoration:none;margin-right:auto}
+.brand svg{width:30px;height:30px}
+.plusb{font:700 12px Nunito;background:var(--glow);color:#2a2116;border-radius:99px;padding:3px 9px}
+.dnav{display:flex;gap:4px}
+.dnav a,.bnav a{display:flex;align-items:center;gap:8px;text-decoration:none;font-weight:700;border-radius:99px}
+.dnav a{color:#ffffffcc;padding:9px 14px;min-height:44px}
+.dnav a[aria-current=page]{background:#ffffff26;color:#fff}
+.dnav svg,.bnav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.bnav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:none;grid-template-columns:repeat(5,minmax(0,1fr));background:var(--card);border-top:1px solid var(--line);padding:6px 4px calc(6px + env(safe-area-inset-bottom,0px))}
+.bnav a{flex-direction:column;gap:2px;color:var(--mute);font-size:12px;padding:6px 0;min-height:52px;justify-content:center}
+.bnav a[aria-current=page]{color:var(--acci)}
+@media(max-width:820px){.dnav{display:none}.bnav{display:grid}}
+@media(min-width:821px){body{padding-bottom:0}}
+.view{display:none}.view.on{display:block}
+.hero{position:relative;background:var(--sky1);color:#fff;overflow:hidden}
+.hero .fig{position:relative;height:clamp(250px,36vw,400px)}
+.hero.big .fig{height:clamp(320px,46vw,540px)}
+.hero svg.scene{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hello{position:absolute;left:max(5vw,16px);top:clamp(18px,3vw,40px);max-width:min(380px,34vw);z-index:2}
+.hello .sub{margin-top:8px;font-weight:700;color:#ffffffd9}
+.pill{display:inline-flex;align-items:center;gap:6px;margin-top:12px;background:#ffffff24;border:1px solid #ffffff40;color:#fff;border-radius:99px;padding:6px 12px;font-weight:700;font-size:14px}
+.count{position:absolute;right:max(5vw,16px);bottom:16px;z-index:2;text-align:right;font-weight:700;color:#fff;background:color-mix(in srgb,var(--sky1) 82%,transparent);border-radius:16px;padding:10px 14px;max-width:260px}
+.count b{display:block;font:600 clamp(30px,4vw,44px)/1 Fredoka;color:#fff}
+@media(max-width:820px){.count{position:static;text-align:left;padding:4px max(5vw,16px) 18px;max-width:none;border-radius:0;background:var(--sky1)}.hello{position:static;max-width:none;padding:18px max(5vw,16px) 0}.hero .fig{height:clamp(230px,62vw,330px)}.hero.big .fig{height:clamp(300px,90vw,440px)}}
+.wrap{max-width:1180px;margin:0 auto;padding:24px max(5vw,16px) 40px}
+.grid2{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);gap:20px;align-items:start}
+.col{display:grid;gap:20px}
+@media(max-width:900px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,2.4vw,24px)}
+.panel>h2,.panel>h3{margin-bottom:10px}.panel>.row.between:first-child{margin-bottom:8px}
+.muted{color:var(--mute)}.small{font-size:14px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.between{justify-content:space-between}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 20px;border-radius:99px;border:0;background:var(--acc);color:var(--on);font-weight:800;cursor:pointer;text-decoration:none;white-space:nowrap}
+.btn:hover{filter:brightness(1.06)}.btn:active{transform:translateY(1px)}
+.btn[disabled]{opacity:.45;cursor:not-allowed}
+.btn.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
+.btn.ghost:hover{background:var(--tint)}
+.btn.soft{background:var(--tint);color:var(--acci)}
+.btn.sm{min-height:36px;padding:0 14px;font-size:14px}
+.btn.wide{width:100%}
+.link{background:none;border:0;padding:6px 2px;color:var(--acci);font-weight:800;cursor:pointer;min-height:36px}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{min-height:38px;padding:0 14px;border-radius:99px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:700;font-size:14px}
+.chip[aria-pressed=true]{background:var(--acc);color:var(--on);border-color:var(--acc)}
+label.f{display:block;font-weight:800;font-size:14px;margin:14px 0 6px}
+input.t,select.t,textarea.t{width:100%;font-size:16px;border:1px solid var(--line);background:light-dark(#fff,color-mix(in srgb,var(--deep),#000 55%));border-radius:12px;padding:11px 13px;min-height:46px}
+textarea.t{resize:vertical;min-height:92px;line-height:1.5}
+.prompt{font:600 clamp(22px,2.6vw,28px)/1.18 Fredoka,sans-serif;margin:6px 0 14px;text-wrap:balance}
+.moods{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.moods button{min-height:44px;border-radius:12px;border:1px solid var(--line);background:transparent;cursor:pointer;font-weight:700;font-size:13px;padding:4px}
+.moods button[aria-pressed=true]{background:var(--tint);border-color:var(--acc);color:var(--acci)}
+.thumb{width:84px;height:84px;object-fit:cover;border-radius:12px;display:block}
+.days{display:grid;grid-template-columns:repeat(14,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.days i{aspect-ratio:1;border-radius:6px;background:var(--line)}
+.days i.on{background:var(--acc)}.days i.gr{background:color-mix(in srgb,var(--acc) 35%,transparent)}.days i.td{outline:2px solid var(--acci);outline-offset:1px}
+.bignum{font:600 44px/1 Fredoka,sans-serif}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar>i{display:block;height:100%;background:var(--acc);border-radius:99px}
+.list{display:grid;gap:10px;list-style:none;margin:0;padding:0}
+.item{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.item .dot{flex:none;width:14px;height:14px;border-radius:50%;margin-top:5px;box-shadow:0 0 0 4px color-mix(in srgb,currentColor 18%,transparent)}
+.item .body{flex:1}
+.when{white-space:nowrap;font-size:13px;color:var(--mute);font-weight:700}
+.tag{display:inline-block;font-size:12px;font-weight:800;padding:2px 8px;border-radius:99px;background:var(--tint);color:var(--acci);margin:4px 4px 0 0}
+.hol{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;align-items:baseline}
+.hol .d{font:600 18px Fredoka;white-space:nowrap;color:var(--acci);text-align:right}
+.hol p{margin-bottom:8px}
+.quote{border-left:4px solid var(--acc);padding:4px 0 4px 14px;margin:10px 0}
+.empty{padding:22px;text-align:center;border:1px dashed var(--line);border-radius:14px;color:var(--mute)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:20px;align-items:start}
+@media(max-width:900px){.split{grid-template-columns:minmax(0,1fr)}}
+.sticky{position:sticky;top:76px}
+@media(max-width:900px){.sticky{position:static}}
+.gcard{position:relative;container-type:inline-size;aspect-ratio:600/380;border-radius:16px;overflow:hidden;box-shadow:0 14px 34px -18px #0008;color:var(--tc,#1f1b1d);background:#fff}
+.gcard .art,.gcard .art svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.gcard .ct{position:absolute;inset:0;padding:7cqw 7cqw 6cqw;display:flex;flex-direction:column;justify-content:center;gap:2.2cqw}
+.gcard .ct.nar{right:36%;padding-right:2cqw}
+.gcard .to{font:600 5.4cqw/1.1 Fredoka,sans-serif}
+.gcard .msg{font:700 3.7cqw/1.38 Nunito,sans-serif;white-space:pre-line;overflow:hidden}
+.gcard .msg.long{font-size:3cqw}
+.gcard .fr{font:600 3.6cqw/1.2 Fredoka,sans-serif;opacity:.9}
+.designs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
+.designs button{position:relative;border:2px solid transparent;border-radius:12px;padding:0;overflow:hidden;cursor:pointer;aspect-ratio:600/380;background:none}
+.designs button[aria-pressed=true]{border-color:var(--acc)}
+.designs button svg{width:100%;height:100%;display:block}
+.designs .lk{position:absolute;right:4px;top:4px;font:800 10px Nunito;background:var(--glow);color:#2a2116;border-radius:99px;padding:1px 6px}
+.drafts{display:grid;gap:8px;margin-top:10px}
+.drafts button{text-align:left;border:1px solid var(--line);background:transparent;border-radius:12px;padding:10px 12px;cursor:pointer;line-height:1.45}
+.drafts button:hover{border-color:var(--acc);background:var(--tint)}
+.drafts b{display:block;font-size:12px;color:var(--acci);text-transform:capitalize}
+.ov{position:fixed;inset:0;z-index:50;background:#0009;display:flex;align-items:flex-end;justify-content:center;padding:0}
+.sheet{background:var(--card);color:var(--ink);width:min(640px,100%);max-height:92vh;overflow:auto;border-radius:22px 22px 0 0;padding:22px max(18px,4vw) calc(24px + env(safe-area-inset-bottom,0px));position:relative}
+.sheet.wide{width:min(920px,100%)}
+@media(min-width:700px){.ov{align-items:center;padding:20px}.sheet{border-radius:22px}}
+.x{position:absolute;right:12px;top:12px;width:44px;height:44px;border-radius:50%;border:0;background:var(--tint);color:var(--ink);font-size:22px;cursor:pointer}
+.toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(92px + env(safe-area-inset-bottom,0px));z-index:60;background:#1d1a1f;color:#fff;border-radius:99px;padding:8px 8px 8px 18px;display:flex;gap:10px;align-items:center;box-shadow:0 10px 30px #0005;max-width:calc(100% - 32px)}
+.toast[hidden]{display:none}
+.toast button{background:#ffffff22;border:0;color:#fff;border-radius:99px;min-height:36px;padding:0 14px;font-weight:800;cursor:pointer}
+@media(min-width:821px){.toast{bottom:24px}}
+.plans{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:16px 0}
+.plans button{border:2px solid var(--line);background:transparent;border-radius:16px;padding:14px;text-align:left;cursor:pointer}
+.plans button[aria-pressed=true]{border-color:var(--acc);background:var(--tint)}
+.plans b{display:block;font:600 24px Fredoka}
+.ticks{list-style:none;padding:0;margin:12px 0;display:grid;gap:8px}
+.ticks li{padding-left:28px;position:relative}
+.ticks li::before{content:"";position:absolute;left:4px;top:5px;width:12px;height:7px;border-left:3px solid var(--acc);border-bottom:3px solid var(--acc);transform:rotate(-45deg)}
+.news{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.news article{display:flex;flex-direction:column;gap:8px}
+.news .cat{font-weight:800;font-size:13px;color:var(--acci)}
+.news .row{margin-top:auto}
+.stat3{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.stat3>div{background:var(--tint);border-radius:14px;padding:14px}
+.stat3 b{display:block;font:600 34px/1.05 Fredoka}
+.mbar{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:6px;align-items:end;height:120px;margin-top:10px}
+.mbar div{display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end;font-size:12px;color:var(--mute);font-weight:700}
+.mbar i{width:100%;max-width:26px;background:var(--acc);border-radius:6px 6px 2px 2px;min-height:3px}
+.hbar{display:grid;grid-template-columns:7.5em minmax(0,1fr) 2.5em;gap:8px;align-items:center;margin:6px 0;font-size:14px;font-weight:700}
+.hbar span:last-child{text-align:right}
+.cardpage{position:fixed;inset:0;z-index:40;overflow:auto;background:var(--sky1);color:#fff;padding:24px max(5vw,16px) 60px}
+.cardpage .in{max-width:760px;margin:0 auto;display:grid;gap:18px}
+.cardpage .panel{color:var(--ink)}
+.table{position:fixed;inset:0;z-index:55;background:var(--sky1);color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:32px max(6vw,18px)}
+.table .q{font:600 clamp(30px,6vw,64px)/1.1 Fredoka;max-width:900px;text-wrap:balance;margin:18px 0 30px}
+.switch{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line)}
+.switch:last-child{border-bottom:0}
+.switch input{width:22px;height:22px;accent-color:var(--acc)}
+.sync{display:inline-flex;align-items:center;gap:8px;font-weight:700;font-size:14px}
+.sync i{width:9px;height:9px;border-radius:50%;background:#9aa}
+.sync.ok i{background:#3bb273}
+.orb{cursor:pointer}
+.orb:focus{outline:none}.orb:focus-visible .core{stroke:#fff;stroke-width:3}
+.pf{animation:fall linear infinite}.pr{animation:rise linear infinite}.tw{animation:tw 3s ease-in-out infinite alternate}
+.halo{animation:tw 4s ease-in-out infinite alternate}
+.drop{animation:drop .9s cubic-bezier(.3,1.4,.5,1) both}
+@keyframes fall{from{transform:translate(0,-80px)}to{transform:translate(40px,440px)}}
+@keyframes rise{from{transform:translate(0,40px);opacity:0}20%{opacity:1}to{transform:translate(-20px,-300px);opacity:0}}
+@keyframes tw{from{opacity:.25}to{opacity:1}}
+@keyframes drop{from{transform:translateY(-220px);opacity:0}to{transform:none;opacity:1}}
+.rm .pf,.rm .pr,.rm .tw,.rm .halo,.rm .drop{animation:none}
+@media(prefers-reduced-motion:reduce){.pf,.pr,.tw,.halo,.drop{animation:none}}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.onb{max-width:520px}
+.steps{display:flex;gap:6px;margin-bottom:16px}.steps i{height:5px;flex:1;border-radius:99px;background:var(--line)}.steps i.on{background:var(--acc)}
+.note{font-size:13px;color:var(--mute)}
+.linkbox{display:flex;gap:8px}.linkbox input{flex:1}
+</style>
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#today" aria-label="Glow home"><svg viewBox="0 0 32 32" aria-hidden="true"><rect x="9" y="3" width="14" height="5" rx="2" fill="var(--acc)"/><path d="M10 8h12c2 1 3 3 3 5v12a4 4 0 0 1-4 4H11a4 4 0 0 1-4-4V13c0-2 1-4 3-5z" fill="#ffffff22" stroke="#fff" stroke-width="1.6"/><circle cx="13" cy="23" r="3" fill="var(--glow)"/><circle cx="19" cy="22" r="2.6" fill="#ffd27a"/><circle cx="16" cy="17.5" r="2.4" fill="#fff3c9"/></svg>Glow</a>
+  <span class="plusb" id="plusBadge" hidden>Glow+</span>
+  <nav class="dnav" aria-label="Main" id="dnav"></nav>
+</header>
+
+<main>
+  <section class="view" id="v-today" aria-label="Today"></section>
+  <section class="view" id="v-wall" aria-label="Your jar"></section>
+  <section class="view" id="v-send" aria-label="Send a Glow"></section>
+  <section class="view" id="v-world" aria-label="Good in the world"></section>
+  <section class="view" id="v-me" aria-label="You"></section>
+</main>
+
+<nav class="bnav" aria-label="Main" id="bnav"></nav>
+<div id="layer"></div>
+<div class="toast" id="toast" role="status" hidden><span id="toastMsg"></span><button id="toastBtn" hidden>Undo</button></div>
+<input type="file" id="photoIn" accept="image/*" class="sr" tabindex="-1" aria-hidden="true">
+<input type="file" id="importIn" accept="application/json,.json" class="sr" tabindex="-1" aria-hidden="true">
+
+<script>
+{
+/* ---------- config ---------- */
+const APP_URL = 'https://claude.ai/artifact/QmVkL7fY9Z9f6h1yVSi5zq';
+const PRICE = {monthly: 4.99, yearly: 39.99};
+const FREE = {sends: 5, ai: 3, people: 5};
+const RT = !!(window.claude && window.claude.use);
+
+/* ---------- utilities ---------- */
+const $ = s => document.querySelector(s);
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid = () => Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-4);
+const pad = n => String(n).padStart(2, '0');
+const dk = d => d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+const mk = d => d.getFullYear() + '-' + pad(d.getMonth() + 1);
+const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+const MON = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+const MS = MON.map(m => m.slice(0, 3));
+const fmt = (ts, o) => new Date(ts).toLocaleDateString(undefined, o || {month: 'short', day: 'numeric'});
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const rng = seed => { let s = (seed % 2147483646) + 1; return () => (s = s * 16807 % 2147483647) / 2147483647; };
+const hex = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+const mix = (a, b, t) => { const A = hex(a), B = hex(b); return '#' + A.map((v, i) => Math.round(v + (B[i] - v) * t).toString(16).padStart(2, '0')).join(''); };
+const lum = h => { const [r, g, b] = hex(h).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * r + .7152 * g + .0722 * b; };
+const plural = (n, w, p) => n + ' ' + (n === 1 ? w : (p || w + 's'));
+const b64e = s => { const b = new TextEncoder().encode(s); let t = ''; b.forEach(x => t += String.fromCharCode(x)); return btoa(t).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, ''); };
+const b64d = s => { const t = atob(s.replace(/-/g, '+').replace(/_/g, '/')); return new TextDecoder().decode(Uint8Array.from(t, c => c.charCodeAt(0))); };
+
+/* ---------- seasonal theme engine ---------- */
+const THEMES = [
+ {name:'Fresh Start', deep:'#16324f', acc:'#e4573d', glow:'#ffd59e', soft:'#eef3f9', sky1:'#14304e', sky2:'#c9776a', g1:'#eef3f8', g2:'#c6d5e6', parts:'snow', deco:'sunrise',
+  challenge:{title:'Fresh Start 10', desc:'Add 10 glows in January.', metric:'entries', goal:10},
+  prompts:["What's one thing last year taught you that you're glad you know now?","Who helped you through a hard stretch last year?","What small comfort makes winter mornings easier?","Name one fresh start you're grateful to have.","What did your past self do that you can thank them for today?","What's something warm in your life right now?","Which friend has been with you the longest?","What habit quietly makes your life better?","What made you laugh this week?","What can you do now that you couldn't a year ago?","Who stood up for someone else in a way you admired?","What simple meal are you grateful for?"]},
+ {name:'Love in Every Form', deep:'#5a1033', acc:'#ff4f86', glow:'#ffd1dc', soft:'#fff1f5', sky1:'#3c0b24', sky2:'#8a2a55', g1:'#6d2245', g2:'#4e1733', parts:'heart', deco:'hearts',
+  challenge:{title:'Kindness Week', desc:'Send 7 Glows in February.', metric:'sent', goal:7},
+  prompts:["Who makes you feel completely like yourself?","What kind thing did someone do without being asked?","What do you love about the place you live?","Which friendship has grown stronger lately?","What do you appreciate about your own heart?","Who taught you how to love well?","What small act of kindness did you see this week?","Whose voice always makes your day better?","Which trailblazer's work are you grateful for?","What did your body do for you today?","Who would you thank for a random act of kindness?","What song, poem or book moved you lately?"]},
+ {name:'Awakening', deep:'#1f4a2e', acc:'#5fae2e', glow:'#f1f7b0', soft:'#f1f8ec', sky1:'#173a25', sky2:'#4f8a5c', g1:'#3d7a3f', g2:'#2c5e30', parts:'sparkle', deco:'sprouts',
+  challenge:{title:'Spring Awake', desc:'Add 15 glows in March.', metric:'entries', goal:15},
+  prompts:["What's the first sign of change you noticed this week?","Which woman shaped who you are?","What are you lucky to have right now?","What's growing in your life, slowly but surely?","What made today a little brighter?","What are you learning that excites you?","Who encouraged you when you were starting something new?","What sound made you smile today?","What are you grateful you didn't give up on?","What does a good morning look like for you?","What's a place outside that you love?","Who brings fresh energy into your life?"]},
+ {name:'Bloom', deep:'#3d2350', acc:'#e0679f', glow:'#ffe3f0', soft:'#fbf1f7', sky1:'#2e1a3d', sky2:'#9b5d8c', g1:'#4f7a44', g2:'#3a5e34', parts:'petal', deco:'blossom',
+  challenge:{title:'Earth Gratitude', desc:'Add 5 glows about nature this April.', metric:'nature', goal:5},
+  prompts:["What's blooming around you, literally or not?","What in nature are you grateful for today?","What did you let go of that made life lighter?","Who helped you grow this year?","What scent brings back a happy memory?","What renewal are you celebrating?","What part of the planet would you thank today?","What beautiful thing did you see on a walk?","Which tradition brings your family together?","What second chance are you thankful for?","What did rain or sunshine give you this week?","What small win deserves a celebration?"]},
+ {name:'Nurture', deep:'#1d4b57', acc:'#e89a13', glow:'#fff1c1', soft:'#eef7f6', sky1:'#14404a', sky2:'#5fa3a0', g1:'#5a9a4a', g2:'#43803a', parts:'petal', deco:'flowers',
+  challenge:{title:'Thank the Carers', desc:'Send 3 Glows to teachers, nurses or caregivers.', metric:'sent', goal:3},
+  prompts:["Who has cared for you without keeping score?","Which teacher changed the way you think?","Which nurse, doctor or caregiver are you grateful for?","What do you do to take care of yourself?","Who in your family taught you something lasting?","What lesson are you still grateful to have learned?","What's growing because you looked after it?","Who checks on you when things are hard?","What does comfort look like for you today?","What meal that someone made for you do you remember?","Who made you feel safe?","What kindness can you pass on this week?"]},
+ {name:'Sunshine', deep:'#0f4c75', acc:'#f0a500', glow:'#fff3b0', soft:'#fffbea', sky1:'#0d4a73', sky2:'#6fb7e0', g1:'#6b9e3a', g2:'#557f2c', parts:'sparkle', deco:'sunflowers',
+  challenge:{title:'Sunshine 20', desc:'Add 20 glows in June.', metric:'entries', goal:20},
+  prompts:["What's your favorite thing about long, light evenings?","Who helped you reach a milestone?","Which father figure or mentor are you grateful for?","What made you feel free recently?","What summer memory still makes you smile?","Who makes you feel seen exactly as you are?","What warm, simple thing did you enjoy today?","What freedom are you grateful for?","Which outdoor place recharges you?","Who did you have fun with this week?","What's one good thing about this exact moment?","What are you proud of this year so far?"]},
+ {name:'Celebrate Together', deep:'#16204a', acc:'#ef3b3b', glow:'#ffe08a', soft:'#f2f4fb', sky1:'#0b1433', sky2:'#26346e', g1:'#1e2a52', g2:'#141d3d', parts:'spark', deco:'fireworks',
+  challenge:{title:'Neighbor Week', desc:'Send 5 Glows to people in your community.', metric:'sent', goal:5},
+  prompts:["What does your community do well?","Which neighbor makes your street a better place?","Who keeps your town running that you rarely thank?","What celebration are you looking forward to?","What made you feel part of something bigger?","Which first responder or helper are you grateful for?","What summer taste do you love?","Who would you invite to a perfect cookout?","What freedom do you enjoy that others worked for?","What brought people together near you recently?","Which team, club or group are you thankful for?","Which moment this week deserved fireworks?"]},
+ {name:'Adventure', deep:'#073b4c', acc:'#0fb98a', glow:'#ffe9a8', soft:'#ecf8f6', sky1:'#062f3d', sky2:'#127a8a', g1:'#e6d3a3', g2:'#0b5a6b', parts:'firefly', deco:'sea',
+  challenge:{title:'Snapshot Summer', desc:'Add 5 glows with a photo this August.', metric:'photos', goal:5},
+  prompts:["What place are you grateful you got to see?","What did your body let you do this summer?","Who's your favorite adventure companion?","What new thing did you try recently?","What view stopped you in your tracks?","Which teacher would you thank before school starts?","What small adventure is close to home?","What did the night sky make you feel?","What did you see for the first time?","Who made a trip or day out easier?","What lazy moment did you enjoy?","What will you remember about this summer?"]},
+ {name:'Back to Rhythm', deep:'#4a3b12', acc:'#d4911a', glow:'#fff0c2', soft:'#fbf6ea', sky1:'#3d300d', sky2:'#a7802a', g1:'#7a6a2a', g2:'#5c4f1d', parts:'leaf', deco:'goldtrees',
+  challenge:{title:'World Gratitude Month', desc:'Send 10 Glows in September.', metric:'sent', goal:10},
+  prompts:["Which worker keeps your life running smoothly?","What routine are you glad to return to?","Which grandparent or elder are you thankful for?","What are you looking forward to learning?","Who made a busy week easier?","What fresh start is this season giving you?","Who deserves a thank-you on World Gratitude Day?","What small comfort is in your daily routine?","What does your workplace or school get right?","Who believed in you before you did?","What are you grateful to have finished?","What golden moment did today hold?"]},
+ {name:'Harvest & Cozy', deep:'#3b1d0e', acc:'#ea6a1f', glow:'#ffd08a', soft:'#fdf2e8', sky1:'#2e160a', sky2:'#7a3a12', g1:'#4a2a12', g2:'#34200e', parts:'leaf', deco:'pumpkins',
+  challenge:{title:'Cozy 15', desc:'Add 15 glows in October.', metric:'entries', goal:15},
+  prompts:["What are you harvesting from the work you've done this year?","What's the coziest part of your home?","Which seasonal food are you grateful for?","What's not scary in your life right now?","Who lights up your life like a candle?","What tradition do you love this time of year?","What did the changing leaves remind you of?","Which teacher shaped you most?","What comfort can you share with someone else?","Who would you sit by the fire with?","What small luxury did you enjoy this week?","What have you grown through?"]},
+ {name:'Thankful', deep:'#4a2413', acc:'#c8553d', glow:'#ffcf8b', soft:'#faf1ea', sky1:'#3a1c0e', sky2:'#8a4a22', g1:'#5e3418', g2:'#45260f', parts:'leaf', deco:'autumn',
+  challenge:{title:'30 Days of Thanks', desc:'Add a glow on 30 different days in November.', metric:'days', goal:30},
+  prompts:["What would you say at a gratitude table this year?","Who are you most thankful for right now?","Which veteran, volunteer or helper would you thank?","What kindness did you receive from a stranger?","What dish tastes like home?","What hard thing taught you something good?","Who made this year easier?","What are you grateful for about your body today?","What gift have you received that isn't a thing?","What ordinary thing would you miss if it were gone?","Which friend deserves a thank-you note this week?","What are you thankful for about yourself?"]},
+ {name:'Glow & Give', deep:'#0e3b36', acc:'#d7263d', glow:'#ffe6a7', soft:'#f0f7f3', sky1:'#0b2f2b', sky2:'#1f5a50', g1:'#e9f1ee', g2:'#c5dad3', parts:'snow', deco:'winter',
+  challenge:{title:'12 Days of Glow', desc:'Send 12 Glows before the year ends.', metric:'sent', goal:12},
+  prompts:["What's lighting up your life this season?","Who would you give a gift of thanks to this year?","What holiday memory still glows?","What made this year better than you expected?","What small, cozy moment did today hold?","Who brought light to a dark day this year?","What tradition are you grateful to share?","What are you giving this season that money can't buy?","Which moment from this year do you want to remember?","Who deserves to hear 'thank you' before the year ends?","What would you thank this year for?","What does peace look like for you right now?"]}
+];
+const TAGS = ['Family','Friends','Health','Nature','Food','Work win','Home','A stranger','Small luxury','Learning','Pets','Faith'];
+const TAGC = {Family:'#ffb86b',Friends:'#ff8fab',Health:'#7ee0b5','Nature':'#9be15d',Food:'#ffd166','Work win':'#8ecbff',Home:'#ffc8a2','A stranger':'#c3a6ff','Small luxury':'#ffe29a',Learning:'#7fd8ff',Pets:'#f6b5ff',Faith:'#fff1c1',Received:'#ffc2dc',News:'#a0f0ff'};
+const MOODS = ['Heavy','Meh','Okay','Good','Glowing'];
+const TABLE = ["Something that made you smile this week","A person at this table you're grateful for, and why","A small thing you'd miss if it disappeared","A favorite memory with someone here","Something you're proud of this year","A kindness you saw recently","Something you're looking forward to","A lesson this year taught you","Someone not here tonight you'd like to thank","Your favorite thing about this time of year","A food you're grateful for","Something that surprised you this year","A place that feels like home","A skill someone here taught you","Something hard that turned out okay"];
+const OCC = [['thanks','Thank you'],['just','Just because'],['bday','Birthday'],['season','Season’s greetings'],['teacher','Teacher'],['care','Nurse or caregiver'],['work','Coworker'],['family','Family'],['stranger','Someone who served me']];
+const DESIGNS = [['jar','Jar',0],['glow','Glow',0],['note','Note',0],['border','Border',1],['night','Night',1]];
+const NEWS = [
+ {cat:'Planet',title:'Volunteers replant a coastal seagrass meadow',body:'Divers and school groups planted tens of thousands of seagrass shoots over a season, giving young fish a nursery again.',occ:'thanks',what:'gave your weekends to the planet'},
+ {cat:'Kindness',title:'A bakery’s pay-it-forward board covers 900 breakfasts',body:'Customers prepay coffee and pastries for neighbors who need them. The board hasn’t been empty since spring.',occ:'stranger',what:'made my morning kinder'},
+ {cat:'Health',title:'Night-shift nurses start a thank-you wall for families',body:'Families leave notes for the next family who arrives frightened. The wall now runs the length of a corridor.',occ:'care',what:'cared for us on the hardest nights'},
+ {cat:'Community',title:'Retired engineers fix 2,000 bikes for kids',body:'A Saturday repair club refurbishes donated bikes and hands them out with helmets and a quick riding lesson.',occ:'thanks',what:'shared your skills so generously'},
+ {cat:'Discovery',title:'Students get to name a beetle they helped find',body:'A class on a field trip spotted a species new to science. The researchers let the students choose its name.',occ:'teacher',what:'made us curious about the world'},
+ {cat:'Together',title:'A town learns sign language for one neighbor',body:'After a deaf toddler moved in, hundreds signed up for free classes at the library so everyone could say hello.',occ:'thanks',what:'made everyone feel welcome'}
+];
+const EVENTS = [
+ {s:'2027-06-24',e:'2027-07-25',name:'FIFA Women’s World Cup',where:'Brazil',prompt:'Who is a teammate in your life?'},
+ {s:'2027-08-02',name:'Total solar eclipse',where:'Visible across Spain, North Africa and Egypt',prompt:'What made you stop and look up lately?'},
+ {s:'2027-10-01',e:'2027-11-13',name:'Rugby World Cup',where:'Australia',prompt:'Who has your back, no matter what?'},
+ {s:'2027-10-01',e:'2027-11-30',name:'Cricket World Cup',where:'South Africa, Zimbabwe and Namibia',approx:true,prompt:'Who taught you to be patient?'},
+ {s:'2028-07-14',e:'2028-07-30',name:'Summer Olympic Games',where:'Los Angeles',prompt:'Whose hard work inspires you?'}
+];
+// Lunar and lunisolar holidays (approximate; observance varies by region and moon sighting)
+const MOV = {
+ 2026:{lunar:'02-17',ramadan:'02-18',eid:'03-20',holi:'03-04',passover:'04-01',rosh:'09-11',diwali:'11-08',hanukkah:'12-04'},
+ 2027:{lunar:'02-06',ramadan:'02-08',eid:'03-10',holi:'03-22',passover:'04-21',rosh:'10-01',diwali:'10-29',hanukkah:'12-24'},
+ 2028:{lunar:'01-26',ramadan:'01-28',eid:'02-27',holi:'03-11',passover:'04-10',rosh:'09-20',diwali:'10-17',hanukkah:'12-12'}
+};
+const CEL = [['us','United States holidays'],['canada','Canadian holidays'],['christian','Christian'],['jewish','Jewish'],['muslim','Muslim'],['hindu','Hindu'],['lunar','Lunar New Year'],['kwanzaa','Kwanzaa']];
+
+function easter(y){const a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),mo=Math.floor((h+l-7*m+114)/31),da=((h+l-7*m+114)%31)+1;return new Date(y,mo-1,da);}
+function holidays(y){
+ const L=[], N=S.profile.hemi!=='S';
+ const add=(m,d,key,name,g,prompt,eve)=>L.push({date:new Date(y,m,d),key,name,g,prompt,eve});
+ const nth=(m,dow,n)=>{const d=new Date(y,m,1);return 1+(dow-d.getDay()+7)%7+(n-1)*7;};
+ add(0,1,'ny',"New Year's Day",['global'],'What are you grateful to carry into this year?');
+ add(0,nth(0,1,3),'mlk','Martin Luther King Jr. Day',['us'],'Who stood up for others in a way that inspired you?');
+ add(1,14,'val',"Valentine's Day",['global'],'Who do you love, in any form, and what do they give you?');
+ add(1,17,'rak','Random Acts of Kindness Day',['global'],'What kindness could you do for someone today?');
+ add(2,8,'iwd',"International Women's Day",['global'],'Which woman shaped who you are?');
+ add(2,17,'pat',"St. Patrick's Day",['global'],'What are you lucky to have?');
+ add(2,20,'hap','International Day of Happiness',['global'],'What reliably makes you happy?');
+ const e=easter(y); add(e.getMonth(),e.getDate(),'easter','Easter',['christian'],'What feels renewed in your life?');
+ add(3,22,'earth','Earth Day',['global'],'What part of the natural world are you grateful for?');
+ add(4,12,'nurse','International Nurses Day',['global'],'Which nurse or caregiver would you thank?');
+ add(4,nth(4,0,2),'mom',"Mother's Day",['us','canada'],'Who mothered you, and what did they give you?');
+ add(5,nth(5,0,3),'dad',"Father's Day",['us','canada'],'Which father figure are you grateful for?');
+ add(5,19,'jt','Juneteenth',['us'],'What freedom are you grateful for, and who fought for it?');
+ add(5,21,'sol6',N?'Longest day of the year':'Longest night of the year',['global'],N?'What filled your longest day with light?':'Who keeps you warm on long nights?');
+ add(6,1,'cday','Canada Day',['canada'],'What do you love about your community?');
+ add(6,4,'j4','Independence Day',['us'],'Which freedom do you never want to take for granted?');
+ const lab=nth(8,1,1); add(8,lab,'labor','Labor Day',['us','canada'],'Which worker keeps your life running?');
+ add(8,lab+6,'gp','Grandparents Day',['us'],'Which grandparent or elder are you grateful for?');
+ add(8,21,'wgd','World Gratitude Day',['global'],'Who deserves your thanks today?');
+ add(9,5,'wtd',"World Teachers' Day",['global'],'Which teacher changed your life?');
+ add(9,nth(9,1,2),'tgca','Thanksgiving (Canada)',['canada'],'What are you most thankful for this year?');
+ add(9,31,'hw','Halloween',['global'],"What's not scary in your life right now?");
+ add(10,11,'vet','Veterans and Remembrance Day',['global'],'Who served so others could be safe?');
+ add(10,13,'wkd','World Kindness Day',['global'],'What kindness will you pass on today?');
+ add(10,nth(10,4,4),'tg','Thanksgiving',['us'],'What would you say at the gratitude table?');
+ add(11,21,'sol12',N?'Longest night of the year':'Longest day of the year',['global'],N?'Who brings light to your longest nights?':'What filled your longest day with light?');
+ add(11,25,'xmas','Christmas',['christian'],'What gift of the heart are you grateful for?');
+ add(11,26,'kw','Kwanzaa begins',['kwanzaa'],'Which person in your community lifts others up?');
+ add(11,31,'nye',"New Year's Eve",['global'],'What would you thank this year for?');
+ const mv=MOV[y]; if(mv){
+  const at=(s)=>{const [m,d]=s.split('-').map(Number);return [m-1,d];};
+  const A=(k,key,name,g,prompt,eve)=>{const [m,d]=at(mv[k]);add(m,d,key,name,g,prompt,eve);};
+  A('lunar','lny','Lunar New Year',['lunar'],'Which family member or ancestor are you grateful for?');
+  A('ramadan','ram','Ramadan begins',['muslim'],'What are you grateful for in quiet moments?',1);
+  A('eid','eid','Eid al-Fitr',['muslim'],'Who would you share a celebration meal with?');
+  A('holi','holi','Holi',['hindu'],'Who brings color to your life?');
+  A('passover','pes','Passover begins',['jewish'],'What freedom are you grateful for?',1);
+  A('rosh','rh','Rosh Hashanah begins',['jewish'],'What sweetness do you hope for this year?',1);
+  A('diwali','diw','Diwali',['hindu'],'Who brings light into your life?');
+  A('hanukkah','han','Hanukkah begins',['jewish'],'What small light kept burning for you this year?',1);
+ }
+ return L;
+}
+function upcoming(days, from){
+ const t0=from||new Date(); t0.setHours(0,0,0,0);
+ const cel=S.profile.cel||{};
+ return [t0.getFullYear(),t0.getFullYear()+1].flatMap(holidays)
+  .filter(h=>h.g.some(g=>g==='global'||cel[g]!==false)&&h.date>=t0&&(h.date-t0)/864e5<=days)
+  .sort((a,b)=>a.date-b.date);
+}
+const dayWord=h=>{const t=new Date();t.setHours(0,0,0,0);const n=Math.round((h.date-t)/864e5);return n===0?(h.eve?'tonight':'today'):n===1?(h.eve?'tomorrow evening':'tomorrow'):'in '+n+' days';};
+
+/* ---------- state ---------- */
+const KEY='glow.v1';
+const blank=()=>({profile:{name:'',hemi:'N',cel:{us:true,canada:false,christian:true,jewish:true,muslim:true,hindu:true,lunar:true,kwanzaa:true},onboarded:false,plus:null,ai:{m:'',n:0},reflection:null,rm:false},entries:[],people:[],sent:[]});
+let S=blank();
+const U={view:'today',draft:'',tags:[],mood:0,photo:null,pi:0,saved:null,just:null,q:'',tag:'',wall:null,send:null,status:{},world:null,preview:null,sync:RT?'connecting':'local',db:null,uid:null,sample:null,dict:null,dl:null,listening:false,partial:''};
+function loadLocal(){try{const r=JSON.parse(localStorage.getItem(KEY)||'null');if(r&&r.profile)S=Object.assign(blank(),r,{profile:Object.assign(blank().profile,r.profile)});}catch(e){}}
+let warned=false;
+function saveLocal(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){if(!warned&&U.sync!=='ok'){warned=true;toast('This device is out of space for photos. Older photos may not be kept.');}}}
+const isPlus=()=>!!(S.profile.plus&&S.profile.plus.until>Date.now());
+const thisMonth=(arr)=>{const m=mk(new Date());return arr.filter(x=>!x.demo&&mk(new Date(x.ts))===m).length;};
+const realM=()=>new Date().getMonth();
+const vis=m=>S.profile.hemi==='S'?(m+6)%12:m;
+const TM=()=>U.preview!=null?U.preview:vis(realM());
+
+/* ---------- cloud sync (Claude artifact storage) ---------- */
+const Q=new Map();let flushing=false,pt=null,st=null,lastStats='';
+const col=()=>U.db.collection('data/users/'+U.uid);
+function put(k,v){if(!U.db||U.sync==='off')return;Q.set(k,v);flush();}
+async function flush(){
+ if(flushing)return;flushing=true;
+ while(Q.size){const [k,v]=Q.entries().next().value;Q.delete(k);
+  for(let tries=0;tries<2;tries++){
+   try{const ref=col().doc(k);if(v===null)await ref.delete();else await ref.set(JSON.parse(JSON.stringify(v)));break;}
+   catch(e){if(e&&e.code==='unavailable'&&tries===0){await sleep(700+Math.random()*900);continue;}
+    if(e&&e.code==='quota_exceeded')toast('Your cloud jar is full. Remove some photos to keep syncing.');
+    else if(e&&(e.code==='invalid_argument'||e.code==='revoked'||e.code==='not_granted')){U.sync='off';Q.clear();rerender();}
+    break;}
+  }}
+ flushing=false;
+}
+function saveProfile(){saveLocal();clearTimeout(pt);pt=setTimeout(()=>put('profile',{profile:S.profile,people:S.people,sent:S.sent.slice(0,400)}),500);pushStats();}
+function saveEntry(e){saveLocal();put('e-'+e.id,e);pushStats();}
+function dropEntry(id){saveLocal();put('e-'+id,null);pushStats();}
+function pushStats(){
+ if(!U.db||!U.uid)return;clearTimeout(st);
+ st=setTimeout(async()=>{
+  const real=S.entries.filter(e=>!e.demo),rs=S.sent.filter(s=>!s.demo);
+  const body={entries:real.length,glows:rs.length,month:mk(new Date()),mEntries:thisMonth(S.entries),mGlows:thisMonth(S.sent)};
+  const j=JSON.stringify(body);if(j===lastStats)return;lastStats=j;
+  try{await U.db.doc('stats/'+U.uid).set(Object.assign(body,{at:Date.now()}));}catch(e){}
+ },1500);
+}
+async function cloudBoot(){
+ if(!RT)return;
+ U.sync='connecting';rerender();
+ const [db,user,sample,dict,dl]=await Promise.all(['db','user','sample','dictation','downloads'].map(n=>window.claude.use(n).catch(()=>null)));
+ U.sample=sample;U.dict=dict;U.dl=dl;
+ if(dict){try{dict.onFinal(({text})=>{U.draft=(U.draft+' '+text).trim();U.partial='';const t=$('#gText');if(t){t.value=U.draft;syncSave();}const p=$('#partial');if(p)p.textContent='';});
+  dict.onPartial(({text})=>{U.partial=text;const p=$('#partial');if(p)p.textContent=text;});
+  dict.onState(({state})=>{U.listening=state==='listening';const b=$('#micBtn');if(b){b.textContent=U.listening?'Stop':'Speak';b.setAttribute('aria-pressed',U.listening);}});}catch(e){U.dict=null;}}
+ let id=null;try{id=user?await user.id():null;}catch(e){}
+ if(!db||!id){U.sync='local';rerender();return;}
+ U.db=db;U.uid=id;
+ try{
+  const snap=await Promise.race([col().get(),sleep(10000).then(()=>{throw {code:'timeout'};})]);
+  let prof=null;const ents=[];
+  snap.docs.forEach(d=>{const v=d.data();if(!v)return;if(d.id==='profile')prof=v;else if(d.id.startsWith('e-'))ents.push(JSON.parse(JSON.stringify(v)));});
+  U.sync='ok';
+  if(prof&&prof.profile){
+   S={profile:Object.assign(blank().profile,prof.profile),people:prof.people||[],sent:prof.sent||[],entries:ents.sort((a,b)=>a.ts-b.ts)};
+   saveLocal();closeLayer('onb');
+  }else if(S.profile.onboarded){
+   put('profile',{profile:S.profile,people:S.people,sent:S.sent});S.entries.forEach(e=>put('e-'+e.id,e));
+  }
+  pushStats();
+ }catch(e){U.sync=e&&e.code==='timeout'?'slow':'local';}
+ applyTheme();route();
+}
+
+/* ---------- theme ---------- */
+function applyTheme(){
+ const P=THEMES[TM()],r=document.documentElement.style;
+ ['deep','acc','glow','soft','sky1'].forEach(k=>r.setProperty('--'+k,P[k]));
+ r.setProperty('--on',lum(P.acc)>.36?'#1d1a1f':'#fff');
+ document.querySelector('meta[name=theme-color]').content=P.sky1;
+ document.body.classList.toggle('rm',!!S.profile.rm);
+ $('#plusBadge').hidden=!isPlus();
+}
+
+/* ---------- scene drawing ---------- */
+let SV=0;
+const heartP=(x,y,s)=>`M${x} ${y+8*s}C${x-12*s} ${y-1*s} ${x-7*s} ${y-11*s} ${x} ${y-4*s}C${x+7*s} ${y-11*s} ${x+12*s} ${y-1*s} ${x} ${y+8*s}Z`;
+const leafP=(x,y,s,a)=>`<path transform="rotate(${a} ${x} ${y})" d="M${x} ${y-10*s}C${x+8*s} ${y-4*s} ${x+8*s} ${y+4*s} ${x} ${y+10*s}C${x-8*s} ${y+4*s} ${x-8*s} ${y-4*s} ${x} ${y-10*s}Z"`;
+function pine(x,y,s,c,snow){const t=`<path d="M${x} ${y-70*s}L${x+24*s} ${y-34*s}H${x+12*s}L${x+32*s} ${y-6*s}H${x-32*s}L${x-12*s} ${y-34*s}H${x-24*s}Z" fill="${c}"/><rect x="${x-4*s}" y="${y-7*s}" width="${8*s}" height="${10*s}" fill="#5a3b28"/>`;return t+(snow?`<path d="M${x} ${y-70*s}L${x+10*s} ${y-55*s}Q${x} ${y-50*s} ${x-10*s} ${y-55*s}Z" fill="#fff"/>`:'');}
+function tree(x,y,s,c,c2){return `<rect x="${x-5*s}" y="${y-40*s}" width="${10*s}" height="${42*s}" rx="${3*s}" fill="#5a3b28"/><circle cx="${x-18*s}" cy="${y-52*s}" r="${24*s}" fill="${c2}"/><circle cx="${x+16*s}" cy="${y-50*s}" r="${26*s}" fill="${c}"/><circle cx="${x}" cy="${y-74*s}" r="${28*s}" fill="${c}"/><circle cx="${x+8*s}" cy="${y-82*s}" r="${14*s}" fill="#fff" opacity=".16"/>`;}
+function flower(x,y,s,c){let p=`<path d="M${x} ${y}V${y-34*s}" stroke="#2f6b32" stroke-width="${3*s}"/><ellipse cx="${x+7*s}" cy="${y-14*s}" rx="${7*s}" ry="${3*s}" fill="#3d8a3a" transform="rotate(-30 ${x+7*s} ${y-14*s})"/>`;for(let i=0;i<5;i++){const a=i*72*Math.PI/180;p+=`<circle cx="${(x+Math.cos(a)*7*s).toFixed(1)}" cy="${(y-34*s+Math.sin(a)*7*s).toFixed(1)}" r="${5.5*s}" fill="${c}"/>`;}return p+`<circle cx="${x}" cy="${y-34*s}" r="${4*s}" fill="#ffd24a"/>`;}
+function sunflower(x,y,s){let p=`<path d="M${x} ${y}V${y-90*s}" stroke="#3d7a2a" stroke-width="${4*s}"/><ellipse cx="${x-10*s}" cy="${y-40*s}" rx="${12*s}" ry="${5*s}" fill="#4f8f2f" transform="rotate(25 ${x-10*s} ${y-40*s})"/>`;for(let i=0;i<12;i++)p+=`<ellipse cx="${x}" cy="${y-90*s-14*s}" rx="${4*s}" ry="${11*s}" fill="#ffc531" transform="rotate(${i*30} ${x} ${y-90*s})"/>`;return p+`<circle cx="${x}" cy="${y-90*s}" r="${10*s}" fill="#6b3d17"/>`;}
+function pumpkin(x,y,s){return `<ellipse cx="${x-12*s}" cy="${y-16*s}" rx="${14*s}" ry="${16*s}" fill="#d9601a"/><ellipse cx="${x+12*s}" cy="${y-16*s}" rx="${14*s}" ry="${16*s}" fill="#d9601a"/><ellipse cx="${x}" cy="${y-16*s}" rx="${14*s}" ry="${17*s}" fill="#f07a24"/><rect x="${x-2.5*s}" y="${y-38*s}" width="${5*s}" height="${9*s}" rx="2" fill="#4d6b1f"/>`;}
+function gift(x,y,w,h,c){return `<rect x="${x}" y="${y-h}" width="${w}" height="${h}" rx="3" fill="${c}"/><rect x="${x+w/2-3}" y="${y-h}" width="6" height="${h}" fill="#ffe6a7"/><path d="M${x+w/2} ${y-h}c-10-10-16 0-4 2M${x+w/2} ${y-h}c10-10 16 0 4 2" stroke="#ffe6a7" stroke-width="3" fill="none"/>`;}
+function burst(x,y,r,c){let p='';for(let i=0;i<14;i++){const a=i/14*Math.PI*2;p+=`<path d="M${(x+Math.cos(a)*r*.25).toFixed(1)} ${(y+Math.sin(a)*r*.25).toFixed(1)}L${(x+Math.cos(a)*r).toFixed(1)} ${(y+Math.sin(a)*r).toFixed(1)}" stroke="${c}" stroke-width="2.5" stroke-linecap="round"/>`;}return `<g class="tw" style="animation-delay:${(x%7)/3}s">${p}</g>`;}
+function deco(P,R){
+ const L=[-420,-260,-120,40,150,250,550,650,760,920,1060,1220];let s='';
+ switch(P.deco){
+  case 'winter': s+=[[-300,1],[-140,1.2],[60,1.4],[170,1],[640,1.1],[740,1.5],[930,1.2],[1100,1]].map(([x,k])=>pine(x,282,k,'#1f6b55',1)).join('')+gift(232,290,38,30,'#d7263d')+gift(268,290,26,22,'#2a8a6e')+gift(516,290,30,26,'#e9b949')+gift(544,290,40,34,'#d7263d');
+   s+=`<circle cx="640" cy="40" r="26" fill="#fff6dc"/><circle cx="640" cy="40" r="44" fill="#fff6dc" opacity=".12"/>`;break;
+  case 'sunrise': s+=`<circle cx="560" cy="236" r="80" fill="#ffd59e" opacity=".9"/><circle cx="560" cy="236" r="120" fill="#ffd59e" opacity=".18"/>`+[[-200,1.2],[0,1],[110,1.3],[690,1.2],[820,1],[1000,1.3]].map(([x,k])=>pine(x,286,k,'#2b4c6e',1)).join('');break;
+  case 'hearts': L.forEach((x,i)=>{s+=`<circle cx="${x}" cy="${284}" r="${30+(i%3)*8}" fill="#7d2a52"/><path d="${heartP(x-8,270,1.1)}" fill="#ff7aa5"/><path d="${heartP(x+12,280,.9)}" fill="#ffb3c9"/>`;});s+=`<circle cx="650" cy="46" r="24" fill="#ffd1dc"/>`;break;
+  case 'sprouts': for(let i=0;i<34;i++){const x=-400+i*48+R()*20;if(x>310&&x<490)continue;const h=14+R()*22;s+=`<path d="M${x} 290V${290-h}" stroke="#a6e36b" stroke-width="3"/>`+leafP(x+6,290-h,.7,60)+` fill="#7cc644"/>`+leafP(x-6,290-h+4,.6,-60)+` fill="#9be15d"/>`;}break;
+  case 'blossom': s+=tree(170,288,1.3,'#f6a6c8','#e481b0')+tree(650,288,1.5,'#f6a6c8','#e481b0')+tree(-120,288,1.2,'#f6a6c8','#e481b0')+tree(920,288,1.3,'#f6a6c8','#e481b0');break;
+  case 'flowers': for(let i=0;i<30;i++){const x=-380+i*52+R()*18;if(x>300&&x<500)continue;s+=flower(x,292,.8+R()*.5,['#ff8fab','#ffd166','#c3a6ff','#ffffff'][i%4]);}break;
+  case 'sunflowers': s+=`<circle cx="650" cy="60" r="38" fill="#fff3b0"/><circle cx="650" cy="60" r="62" fill="#fff3b0" opacity=".25"/>`;[-260,-150,-40,120,220,580,690,830,960].forEach((x,i)=>s+=sunflower(x,292,.9+(i%3)*.15));break;
+  case 'fireworks': s+=burst(560,70,40,'#ffe08a')+burst(660,46,54,'#ef3b3b')+burst(780,120,36,'#8ecbff')+burst(900,64,44,'#ff8fab')+burst(1040,110,50,'#ffe08a')+burst(250,150,26,'#8ecbff');s+=`<path d="M-1600 300V262h40v-20h30v20h50v-34h36v34h60v-14h40v14h1200V300Z" fill="#0f1733" opacity=".0"/>`;break;
+  case 'sea': s+=`<circle cx="640" cy="54" r="24" fill="#fff6dc"/>`;for(let k=0;k<3;k++)s+=`<path d="M-1600 ${300+k*8}${Array.from({length:40},(_,i)=>`q40 -10 80 0`).join('')}V400H-1600Z" fill="${mix('#0b5a6b','#ffffff',.08*k)}" opacity=".95"/>`;break;
+  case 'goldtrees': [-260,-90,120,210,600,700,860,1020].forEach((x,i)=>s+=tree(x,288,1+(i%3)*.2,['#e0a526','#c97d1a','#f2c14e'][i%3],'#a8651a'));break;
+  case 'pumpkins': [-180,-40,120,230,560,640,760,920].forEach((x,i)=>s+=pumpkin(x,292,.9+(i%2)*.4));s+=`<circle cx="640" cy="48" r="26" fill="#ffe6b0"/>`;break;
+  case 'autumn': [-300,-140,90,200,610,720,900,1060].forEach((x,i)=>s+=tree(x,288,1.1+(i%3)*.2,['#d2552e','#e08a2c','#b8432a'][i%3],'#8a3a1c'));for(let i=0;i<30;i++){const x=-300+i*45;if(x>320&&x<480)continue;s+=leafP(x,293,.6,R()*180)+` fill="${['#e08a2c','#d2552e','#f2b84b'][i%3]}"/>`;}break;
+ }
+ return s;
+}
+function particles(P,R){
+ let s='',k=P.parts,n=30;
+ for(let i=0;i<n;i++){const x=(-500+R()*1800).toFixed(0),y=(-120+R()*(k==='snow'||k==='petal'||k==='leaf'?40:360)).toFixed(0),d=(8+R()*10).toFixed(1),dl=(-R()*18).toFixed(1),st=`style="animation-duration:${d}s;animation-delay:${dl}s"`;
+  if(k==='snow')s+=`<circle class="pf" ${st} cx="${x}" cy="${y}" r="${(1.5+R()*2.5).toFixed(1)}" fill="#fff" opacity=".85"/>`;
+  else if(k==='petal')s+=`<ellipse class="pf" ${st} cx="${x}" cy="${y}" rx="4" ry="2.4" fill="#ffd0e4" opacity=".9"/>`;
+  else if(k==='leaf')s+=`<g class="pf" ${st}>`+leafP(+x,+y,.45,R()*180)+` fill="${['#f2b84b','#e08a2c','#d2552e'][i%3]}"/></g>`;
+  else if(k==='heart')s+=`<path class="pr" ${st} d="${heartP(+x,260-R()*40,.5)}" fill="#ffb3c9" opacity=".8"/>`;
+  else if(k==='firefly')s+=`<circle class="tw" style="animation-delay:${dl}s" cx="${x}" cy="${(-60+R()*240).toFixed(0)}" r="2.4" fill="#fff3a8"/>`;
+  else s+=`<path class="tw" style="animation-delay:${dl}s" d="M${x} ${y}l2 6 6 2-6 2-2 6-2-6-6-2 6-2z" fill="${P.glow}"/>`;
+ }
+ return `<g aria-hidden="true">${s}</g>`;
+}
+function orbColor(e){return e.kind==='received'?TAGC.Received:e.kind==='news'?TAGC.News:TAGC[(e.tags||[])[0]]||['#ffd27a','#ffb86b','#ffe6a7','#ffc8a2','#fff1c1'][(e.mood||3)-1];}
+function sceneSVG(m,list,o){
+ const P=THEMES[m],id='s'+(++SV),R=rng(m*97+11);o=o||{};
+ let s=`<defs><linearGradient id="${id}k" gradientUnits="userSpaceOnUse" x1="0" y1="-160" x2="0" y2="300"><stop offset="0" stop-color="${P.sky1}"/><stop offset="1" stop-color="${P.sky2}"/></linearGradient>
+ <radialGradient id="${id}o"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".45" stop-color="#fff" stop-opacity=".25"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>
+ <linearGradient id="${id}j" x1="0" x2="1"><stop offset="0" stop-color="#fff" stop-opacity=".2"/><stop offset=".5" stop-color="#fff" stop-opacity=".05"/><stop offset="1" stop-color="#fff" stop-opacity=".14"/></linearGradient></defs>`;
+ s+=`<rect x="-1600" y="-900" width="4000" height="1400" fill="url(#${id}k)"/>`;
+ if(P.deco!=='sunflowers'&&P.deco!=='sunrise')for(let i=0;i<46;i++)s+=`<circle cx="${(-600+R()*2000).toFixed(0)}" cy="${(-160+R()*300).toFixed(0)}" r="${(.6+R()*1.4).toFixed(1)}" fill="#fff" opacity="${(.3+R()*.6).toFixed(2)}"/>`;
+ s+=`<path d="M-1600 236Q-800 196 0 228T800 218T1600 232T2400 222V500H-1600Z" fill="${P.g2}"/>`;
+ s+=deco(P,R);
+ s+=`<path d="M-1600 286Q-600 258 200 278T900 272T2400 280V500H-1600Z" fill="${P.g1}"/>`;
+ // jar
+ s+=`<ellipse cx="400" cy="296" rx="92" ry="9" fill="#000" opacity=".22"/>
+ <path d="M352 98C338 104 330 116 330 132V262C330 280 344 292 362 292H438C456 292 470 280 470 262V132C470 116 462 104 448 98Z" fill="url(#${id}j)"/>`;
+ const n=list.length,cols=n>54?8:6,sp=cols===8?14.5:19,rr=cols===8?6.2:8.3,rh=cols===8?12.6:16.2;let orbs='';
+ list.slice(-(cols===8?96:54)).forEach((e,i)=>{const row=Math.floor(i/cols),c=i%cols;const x=400-(cols-1)*sp/2+c*sp+(row%2?sp/4:-sp/4)+(R()-.5)*4,y=283-rr-row*rh+(R()-.5)*3;const col=orbColor(e);
+  orbs+=o.still?'<g>':`<g class="orb${e.id===U.just?' drop':''}" data-act="openEntry" data-id="${esc(e.id)}" tabindex="0" role="button" aria-label="${esc(fmt(e.ts)+': '+(e.text||'Photo'))}">`;orbs+=`<circle class="halo" style="animation-delay:${(-i*.37).toFixed(2)}s" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(rr*2).toFixed(1)}" fill="${col}" opacity=".22"/><circle class="core" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${rr}" fill="${col}"/><circle cx="${(x-rr*.3).toFixed(1)}" cy="${(y-rr*.3).toFixed(1)}" r="${(rr*.62).toFixed(1)}" fill="url(#${id}o)"/></g>`;});
+ if(!n)orbs=`<circle cx="400" cy="272" r="9" fill="none" stroke="#fff" stroke-opacity=".55" stroke-dasharray="3 4" stroke-width="2"/>`;
+ s+=orbs;
+ s+=`<path d="M352 98C338 104 330 116 330 132V262C330 280 344 292 362 292H438C456 292 470 280 470 262V132C470 116 462 104 448 98Z" fill="none" stroke="#fff" stroke-opacity=".7" stroke-width="3"/>
+ <path d="M343 142C340 180 340 222 344 258" stroke="#fff" stroke-opacity=".38" stroke-width="6" stroke-linecap="round" fill="none"/>
+ <rect x="344" y="72" width="112" height="28" rx="8" fill="${P.acc}"/><rect x="344" y="90" width="112" height="10" rx="3" fill="#000" opacity=".18"/><rect x="352" y="76" width="44" height="5" rx="2.5" fill="#fff" opacity=".35"/>`;
+ if(P.deco==='winter')s+=`<path d="M400 72c-22-20-38-4-14 4M400 72c22-20 38-4 14 4" stroke="#ffe6a7" stroke-width="5" fill="none" stroke-linecap="round"/>`;
+ if(P.deco==='hearts')s+=`<path d="${heartP(400,64,1)}" fill="#ffd1dc"/>`;
+ if(P.deco==='blossom'||P.deco==='flowers')s+=flower(440,74,.6,'#fff');
+ if(P.deco==='pumpkins'||P.deco==='autumn'||P.deco==='goldtrees')s+=leafP(432,66,.8,35)+` fill="${P.glow}"/>`;
+ s+=particles(P,R);
+ return `<svg class="scene" data-fit="${o.region||'jar'}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="${esc(o.label||'Your gratitude jar')}">${s}</svg>`;
+}
+const fitRO=new ResizeObserver(es=>es.forEach(en=>fitScene(en.target)));
+function fitScene(svg){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;const wide=W>820;const rw=wide?(svg.dataset.fit==='wide'?620:540):360,rh=wide?300:300;const sc=Math.min(W/rw,H/rh);const vw=W/sc,vh=H/sc;const cx=wide&&svg.dataset.fit!=='center'?400-Math.min(150,vw*.14):400;svg.setAttribute('viewBox',`${(cx-vw/2).toFixed(1)} ${(318-vh).toFixed(1)} ${vw.toFixed(1)} ${vh.toFixed(1)}`);}
+function mountScenes(root){root.querySelectorAll('svg.scene').forEach(s=>{fitScene(s);fitRO.observe(s);});}
+
+/* ---------- card art ---------- */
+function motif(m,c){const k=['flake','heart','sprout','blossom','blossom','sun','star','star','leaf','leaf','leaf','flake'][m];
+ if(k==='flake')return `<path d="M0-10V10M-8.7-5 8.7 5M-8.7 5 8.7-5" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
+ if(k==='heart')return `<path d="${heartP(0,0,1)}" fill="${c}"/>`;
+ if(k==='sprout')return `<path d="M0 10V-2" stroke="${c}" stroke-width="2.2"/>`+leafP(5,-5,.55,55)+` fill="${c}"/>`+leafP(-5,-3,.5,-55)+` fill="${c}"/>`;
+ if(k==='blossom')return [0,72,144,216,288].map(a=>`<circle cx="${(Math.cos(a*Math.PI/180)*5).toFixed(1)}" cy="${(Math.sin(a*Math.PI/180)*5).toFixed(1)}" r="4.4" fill="${c}"/>`).join('')+'<circle r="2.6" fill="#fff"/>';
+ if(k==='sun')return `<circle r="5" fill="${c}"/>`+[0,45,90,135,180,225,270,315].map(a=>`<path transform="rotate(${a})" d="M0-8V-11" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`).join('');
+ if(k==='star')return `<path d="M0-10L2.9-3.1 10-3.1 4.3 1.6 6.4 9 0 4.7-6.4 9-4.3 1.6-10-3.1-2.9-3.1Z" fill="${c}"/>`;
+ return leafP(0,0,1,30)+` fill="${c}"/>`;}
+function cardArt(d,m,W,H){
+ W=W||600;H=H||380;const P=THEMES[m],id='c'+(++SV),R=rng(m*31+d.length*7);let s='';
+ const defs=`<defs><g id="${id}m">${motif(m,d==='night'?P.glow:P.acc)}</g><radialGradient id="${id}r"><stop offset="0" stop-color="${P.glow}"/><stop offset="1" stop-color="${P.glow}" stop-opacity="0"/></radialGradient><linearGradient id="${id}n" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${P.sky1}"/><stop offset="1" stop-color="${P.sky2}"/></linearGradient></defs>`;
+ if(d==='night'){s+=`<rect width="${W}" height="${H}" fill="url(#${id}n)"/>`;for(let i=0;i<60;i++)s+=`<circle cx="${(R()*W).toFixed(0)}" cy="${(R()*H).toFixed(0)}" r="${(.6+R()*1.6).toFixed(1)}" fill="#fff" opacity="${(.3+R()*.6).toFixed(2)}"/>`;s+=`<circle cx="${W-70}" cy="64" r="26" fill="${P.glow}"/><circle cx="${W-70}" cy="64" r="48" fill="${P.glow}" opacity=".15"/>`;for(let i=0;i<7;i++)s+=`<use href="#${id}m" transform="translate(${(30+R()*(W-60)).toFixed(0)} ${(H-24-R()*40).toFixed(0)}) scale(${(.6+R()*.6).toFixed(2)})" opacity=".6"/>`;}
+ else if(d==='glow'){s+=`<rect width="${W}" height="${H}" fill="${mix(P.soft,'#ffffff',.3)}"/><ellipse cx="${W*.5}" cy="${H*.5}" rx="${W*.62}" ry="${H*.7}" fill="url(#${id}r)"/><circle cx="${W*.5}" cy="${H*.5}" r="${H*.46}" fill="none" stroke="${P.acc}" stroke-opacity=".25" stroke-width="2"/><circle cx="${W*.5}" cy="${H*.5}" r="${H*.52}" fill="none" stroke="${P.acc}" stroke-opacity=".12" stroke-width="10"/>`;for(let i=0;i<12;i++)s+=`<use href="#${id}m" transform="translate(${(R()*W).toFixed(0)} ${(R()*H).toFixed(0)}) scale(${(.4+R()*.5).toFixed(2)})" opacity=".35"/>`;}
+ else if(d==='border'){s+=`<rect width="${W}" height="${H}" fill="#fff"/><rect x="14" y="14" width="${W-28}" height="${H-28}" rx="10" fill="${mix(P.soft,'#ffffff',.2)}" stroke="${P.acc}" stroke-width="2"/>`;const st=34;for(let x=st;x<W-10;x+=st){s+=`<use href="#${id}m" transform="translate(${x} 34) scale(.8)"/><use href="#${id}m" transform="translate(${x} ${H-34}) scale(.8)"/>`;}for(let y=34+st;y<H-34;y+=st){s+=`<use href="#${id}m" transform="translate(34 ${y}) scale(.8)"/><use href="#${id}m" transform="translate(${W-34} ${y}) scale(.8)"/>`;}}
+ else if(d==='note'){s+=`<rect width="${W}" height="${H}" fill="#fffdf7"/>`;for(let y=96;y<H-20;y+=34)s+=`<path d="M40 ${y}H${W-40}" stroke="${P.acc}" stroke-opacity=".12" stroke-width="1.5"/>`;s+=`<rect x="${W/2-60}" y="-8" width="120" height="34" fill="${P.acc}" opacity=".55" transform="rotate(-3 ${W/2} 10)"/><use href="#${id}m" transform="translate(${W-46} ${H-44}) scale(1.2)"/>`;}
+ else{s+=`<rect width="${W}" height="${H}" fill="${mix(P.soft,'#ffffff',.25)}"/><ellipse cx="${W*.79}" cy="${H*.62}" rx="${W*.3}" ry="${H*.5}" fill="url(#${id}r)" opacity=".9"/>`;
+  const jx=W*.79,jy=H*.84,k=H/380;s+=`<g transform="translate(${jx} ${jy}) scale(${k})"><path d="M-48-176C-58-170-64-160-64-148V-18C-64-6-56 0-44 0H44C56 0 64-6 64-18V-148C64-160 58-170 48-176Z" fill="${P.deep}" fill-opacity=".08" stroke="${P.deep}" stroke-opacity=".45" stroke-width="3"/>`;
+  const oc=['#ffd27a','#ffb86b',P.acc,'#ffe6a7','#ffc8a2',P.glow,'#ff9f80'];for(let i=0;i<13;i++){const r=Math.floor(i/4),c=i%4;s+=`<circle cx="${-36+c*24+(r%2?6:-4)}" cy="${-16-r*22}" r="10" fill="${oc[i%7]}"/><circle cx="${-39+c*24+(r%2?6:-4)}" cy="${-19-r*22}" r="5" fill="#fff" opacity=".6"/>`;}
+  s+=`<rect x="-54" y="-200" width="108" height="26" rx="7" fill="${P.acc}"/></g>`;for(let i=0;i<8;i++)s+=`<use href="#${id}m" transform="translate(${(R()*W*.6).toFixed(0)} ${(R()<.5?20+R()*30:H-20-R()*30).toFixed(0)}) scale(${(.5+R()*.4).toFixed(2)})" opacity=".45"/>`;}
+ return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${defs}${s}</svg>`;
+}
+const cardInk=(d,m)=>d==='night'?'#ffffff':mix(THEMES[m].deep,'#000000',.35);
+function cardHTML(c){
+ const m=c.month??TM();return `<div class="gcard" style="--tc:${cardInk(c.design,m)}"><div class="art">${cardArt(c.design,m)}</div><div class="ct${c.design==='jar'?' nar':''}"><div class="to">${c.to?'Dear '+esc(c.to)+',':'Dear friend,'}</div><p class="msg${(c.msg||'').length>200?' long':''}">${esc(c.msg||'Your message will appear here.')}</p><div class="fr">${c.from?'With thanks, '+esc(c.from):''}</div></div></div>`;
+}
+async function cardPNG(c){
+ const m=c.month??TM(),W=1200,H=760,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
+ const img=new Image();const url=URL.createObjectURL(new Blob([cardArt(c.design,m,W,H)],{type:'image/svg+xml'}));
+ await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});x.drawImage(img,0,0,W,H);URL.revokeObjectURL(url);
+ try{await document.fonts.ready;}catch(e){}
+ const ink=cardInk(c.design,m),L=84,maxW=(c.design==='jar'?W*.62:W-168)-L+84;x.fillStyle=ink;
+ x.font='600 60px Fredoka, sans-serif';const lines=[];x.font=((c.msg||'').length>200?'700 34px':'700 42px')+' Nunito, sans-serif';
+ (c.msg||'').split('\n').forEach(par=>{let ln='';par.split(' ').forEach(w=>{const t=ln?ln+' '+w:w;if(x.measureText(t).width>maxW-L&&ln){lines.push(ln);ln=w;}else ln=t;});lines.push(ln);});
+ const lh=(c.msg||'').length>200?48:58,total=70+lines.length*lh+70;let y=(H-total)/2+50;
+ x.font='600 60px Fredoka, sans-serif';x.fillText('Dear '+(c.to||'friend')+',',L,y);y+=76;
+ x.font=((c.msg||'').length>200?'700 34px':'700 42px')+' Nunito, sans-serif';lines.slice(0,9).forEach(l=>{x.fillText(l,L,y);y+=lh;});
+ x.font='600 44px Fredoka, sans-serif';if(c.from)x.fillText('With thanks, '+c.from,L,y+20);
+ return await new Promise(r=>cv.toBlob(r,'image/png'));
+}
+
+/* ---------- downloads ---------- */
+async function saveFile(name,blob){
+ try{if(U.dl){await U.dl.save({filename:name,data:blob});return true;}
+  if(!RT){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove();},500);return true;}
+  toast('Downloads aren’t available in this view.');}catch(e){toast('The download was cancelled.');}
+ return false;
+}
+async function copy(t,msg){try{await navigator.clipboard.writeText(t);toast(msg||'Copied');}catch(e){toast('Copy didn’t work here. Select the text and copy it.');}}
+
+/* ---------- layer, toast ---------- */
+let tt=null;
+function toast(msg,undo){const t=$('#toast');$('#toastMsg').textContent=msg;const b=$('#toastBtn');b.hidden=!undo;b.onclick=()=>{undo&&undo();t.hidden=true;};t.hidden=false;clearTimeout(tt);tt=setTimeout(()=>t.hidden=true,undo?6000:2800);}
+let lastFocus=null;
+function sheet(html,o){o=o||{};lastFocus=document.activeElement;const el=document.createElement('div');el.className='ov';el.dataset.k=o.k||'sheet';el.innerHTML=`<div class="sheet${o.wide?' wide':''}" role="dialog" aria-modal="true" aria-label="${esc(o.label||'Dialog')}">${o.noClose?'':'<button class="x" data-act="close" aria-label="Close">×</button>'}${html}</div>`;
+ if(!o.noClose)el.addEventListener('click',e=>{if(e.target===el)closeLayer();});$('#layer').appendChild(el);mountScenes(el);if(!o.noFocus){const f=el.querySelector('input,textarea,button:not(.x)');f&&f.focus({preventScroll:true});}return el;}
+function closeLayer(k){const ls=[...document.querySelectorAll('#layer>.ov,#layer>.table')];const el=k?ls.find(l=>l.dataset.k===k):ls[ls.length-1];if(el){el.remove();lastFocus&&lastFocus.focus&&lastFocus.focus({preventScroll:true});}}
+function ask(msg,ok,danger){return new Promise(res=>{const el=sheet(`<h2 style="margin-right:44px">${esc(msg)}</h2><div class="row" style="margin-top:18px"><button class="btn" id="askOk"${danger?' style="background:#b3261e;color:#fff"':''}>${esc(ok)}</button><button class="btn ghost" id="askNo">Cancel</button></div>`,{k:'ask',label:msg});el.querySelector('#askOk').onclick=()=>{closeLayer('ask');res(true);};el.querySelector('#askNo').onclick=()=>{closeLayer('ask');res(false);};el.querySelector('.x').onclick=()=>{closeLayer('ask');res(false);};});}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&$('#layer').lastElementChild&&!$('#layer').lastElementChild.querySelector('[data-noesc]'))closeLayer();if((e.key==='Enter'||e.key===' ')&&e.target.classList&&e.target.classList.contains('orb')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}));}if(document.querySelector('.table')&&(e.key==='ArrowRight'))A.tableNext();});
+
+/* ---------- navigation ---------- */
+const VIEWS=[['today','Today','<circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M5 19l2-2M17 7l2-2"/>'],['wall','Jar','<path d="M8 3h8v3H8zM7 6h10c1 1 2 2 2 4v9a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-9c0-2 1-3 2-4z"/><circle cx="10" cy="16" r="1.6"/><circle cx="14" cy="14" r="1.6"/>'],['send','Send','<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>'],['world','World','<circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/>'],['me','You','<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>']];
+function navHTML(){return VIEWS.map(([k,l,i])=>`<a href="#${k}"${U.view===k?' aria-current="page"':''}><svg viewBox="0 0 24 24" aria-hidden="true">${i}</svg>${l}</a>`).join('');}
+const R={today:renderToday,wall:renderWall,send:renderSend,world:renderWorld,me:renderMe};
+function route(){
+ const h=decodeURIComponent(location.hash.slice(1));
+ if(h.startsWith('card-')){openCard(h.slice(5));return;}
+ if(h.startsWith('c=')){try{showCard(JSON.parse(b64d(h.slice(2))),null);}catch(e){toast('That card link looks incomplete.');}return;}
+ document.querySelectorAll('.cardpage').forEach(c=>c.remove());
+ U.view=R[h]?h:'today';rerender();
+}
+function rerender(){
+ applyTheme();
+ $('#dnav').innerHTML=navHTML();$('#bnav').innerHTML=navHTML();
+ document.querySelectorAll('.view').forEach(v=>v.classList.toggle('on',v.id==='v-'+U.view));
+ const v=$('#v-'+U.view);R[U.view](v);mountScenes(v);
+ if(!S.profile.onboarded&&U.sync!=='connecting'&&!document.querySelector('[data-k=onb]'))onboarding(0);
+}
+addEventListener('hashchange',()=>{route();scrollTo(0,0);});
+
+/* ---------- streaks & stats ---------- */
+function daySet(list){return new Set((list||S.entries).map(e=>dk(new Date(e.ts))));}
+function streak(){
+ const days=daySet(),grace=isPlus()?3:1;let used=0,n=0,d=new Date();if(!days.has(dk(d)))d=addDays(d,-1);
+ for(let i=0;i<4000;i++){if(days.has(dk(d)))n++;else if(n>0&&used<grace&&days.has(dk(addDays(d,-1)))){used++;}else break;d=addDays(d,-1);}
+ return {n,used,grace,today:days.has(dk(new Date()))};
+}
+function longest(list){const ds=[...daySet(list)].sort();let best=0,cur=0,prev=null;ds.forEach(k=>{const d=new Date(k+'T12:00');cur=prev&&Math.round((d-prev)/864e5)===1?cur+1:1;best=Math.max(best,cur);prev=d;});return best;}
+function challenge(){
+ const c=THEMES[realM()].challenge,m=mk(new Date());let v=0;
+ const es=S.entries.filter(e=>mk(new Date(e.ts))===m);
+ if(c.metric==='entries')v=es.length;else if(c.metric==='sent')v=S.sent.filter(s=>mk(new Date(s.ts))===m).length;else if(c.metric==='days')v=daySet(es).size;else if(c.metric==='photos')v=es.filter(e=>e.photo).length;else if(c.metric==='nature')v=es.filter(e=>(e.tags||[]).includes('Nature')).length;
+ return Object.assign({v:Math.min(v,c.goal)},c);
+}
+function prompts(){
+ const P=THEMES[TM()],t=new Date(),R=rng(t.getFullYear()*400+t.getMonth()*32+t.getDate());const pool=[...P.prompts];const out=[];
+ const h=upcoming(1)[0];if(h)out.push(h.prompt);
+ while(out.length<4&&pool.length)out.push(pool.splice(Math.floor(R()*pool.length),1)[0]);
+ return out;
+}
+
+/* ---------- TODAY ---------- */
+function greet(){const h=new Date().getHours();return h<5?'Good night':h<12?'Good morning':h<17?'Good afternoon':'Good evening';}
+function renderToday(v){
+ const P=THEMES[TM()],now=new Date(),mEnt=S.entries.filter(e=>now-e.ts<30*864e5),ps=prompts(),pr=ps[U.pi%ps.length],sk=streak(),ch=challenge(),up=upcoming(45).slice(0,4),h0=upcoming(2)[0];
+ const days=daySet();let cells='';for(let i=13;i>=0;i--){const d=addDays(now,-i);cells+=`<i class="${days.has(dk(d))?'on':''}${i===0?' td':''}" title="${fmt(d)}"></i>`;}
+ const saved=U.saved&&S.entries.find(e=>e.id===U.saved);
+ const lift=saved&&saved.mood&&saved.mood<=2?S.entries.filter(e=>e.id!==saved.id&&(e.mood>=5||e.kind==='received')).slice(-3).reverse():[];
+ const otd=onThisDay();
+ v.innerHTML=`<div class="hero"><div class="hello"><h1>${greet()}${S.profile.name?', '+esc(S.profile.name):''}</h1><p class="sub">${MON[realM()]} · ${esc(P.name)}${U.preview!=null?' (preview)':''}</p>${h0?`<span class="pill">${esc(h0.name)} ${esc(dayWord(h0))}</span>`:''}</div>
+ <div class="fig">${sceneSVG(TM(),mEnt,{label:'Your jar with '+plural(mEnt.length,'light')+' from the last 30 days'})}</div>
+ <div class="count"><b>${mEnt.length}</b>${mEnt.length===1?'light':'lights'} from the last 30 days</div></div>
+ <div class="wrap grid2"><div class="col">
+ ${saved?`<article class="panel" aria-live="polite"><h2>Saved to your jar</h2><p class="quote">${esc(saved.text||'A photo memory')}</p><p class="muted">${sk.n>1?`That's ${sk.n} days in a row. `:''}${saved.mood<=2&&saved.mood?'Thank you for showing up on a hard day.':'Your jar just got a little brighter.'}</p>
+  ${lift.length?`<h3 style="margin-top:16px">A little light from your jar</h3><ul class="list" style="margin-top:8px">${lift.map(itemHTML).join('')}</ul>`:''}
+  <div class="row" style="margin-top:16px"><button class="btn" data-act="passOn">Pass it on: thank someone</button><button class="btn ghost" data-act="another">Add another</button></div></article>`:
+ `<article class="panel"><div class="row between"><h3>Today's glow</h3><span class="when">${fmt(now,{weekday:'long',month:'long',day:'numeric'})}</span></div>
+  <p class="prompt" id="promptTxt">${esc(pr)}</p>
+  <label class="sr" for="gText">Your answer</label><textarea class="t" id="gText" placeholder="One small thing is enough.">${esc(U.draft)}</textarea>
+  <p class="small muted" id="partial" aria-live="polite">${esc(U.partial)}</p>
+  <div class="chips" style="margin-top:8px" aria-label="Tags">${TAGS.map(t=>`<button class="chip" data-act="tag" data-t="${esc(t)}" aria-pressed="${U.tags.includes(t)}">${esc(t)}</button>`).join('')}</div>
+  <label class="f" id="moodL">How are you feeling?</label><div class="moods" role="group" aria-labelledby="moodL">${MOODS.map((m,i)=>`<button data-act="mood" data-m="${i+1}" aria-pressed="${U.mood===i+1}">${m}</button>`).join('')}</div>
+  ${U.photo?`<div class="row" style="margin-top:14px"><img class="thumb" src="${U.photo}" alt="Photo you attached"><button class="link" data-act="rmPhoto">Remove photo</button></div>`:''}
+  <div class="row between" style="margin-top:16px"><div class="row"><button class="btn ghost sm" data-act="photo">Add photo</button>${U.dict?`<button class="btn ghost sm" id="micBtn" data-act="mic" aria-pressed="${U.listening}">${U.listening?'Stop':'Speak'}</button>`:''}<button class="link" data-act="nextPrompt">Another prompt</button></div>
+  <button class="btn" id="saveBtn" data-act="saveGlow"${canSave()?'':' disabled'}>Save to my jar</button></div></article>`}
+ <article class="panel"><h3>On this day</h3>${otd.length?`<ul class="list" style="margin-top:8px">${otd.map(([l,e])=>`<li class="item"><span class="dot" style="color:${orbColor(e)};background:${orbColor(e)}"></span><div class="body"><span class="when">${esc(l)}</span><p>${esc(e.text||'A photo memory')}</p></div>${e.photo?`<img class="thumb" style="width:56px;height:56px" src="${esc(e.photo)}" alt="">`:''}</li>`).join('')}</ul>`:'<p class="muted">Glows from a week, a month and a year ago will come back to you here.</p>'}</article>
+ ${reflectionHTML()}
+ </div><aside class="col">
+ <article class="panel"><div class="row between"><h3>Streak</h3><span class="when">${sk.used?`${plural(sk.used,'grace day')} used`:`${plural(sk.grace,'grace day')} available`}</span></div><div class="bignum">${sk.n}<span class="small muted" style="font:700 15px Nunito"> ${sk.n===1?'day':'days'}</span></div><div class="days" aria-label="Last 14 days">${cells}</div><p class="small muted">${sk.today?'Done for today. See you tomorrow.':'Missed a day? Grace days keep your streak. No guilt here.'}</p></article>
+ <article class="panel"><h3>${esc(ch.title)}</h3><p class="small muted">${esc(ch.desc)}</p><div class="row between" style="margin:10px 0 6px"><b>${ch.v} of ${ch.goal}</b><span class="when">${Math.round(ch.v/ch.goal*100)}%</span></div><div class="bar"><i style="width:${ch.v/ch.goal*100}%"></i></div></article>
+ <article class="panel"><h3>Coming up</h3>${up.length?`<div class="hol" style="margin-top:8px">${up.map(h=>`<span class="d">${fmt(h.date)}</span><div><b>${esc(h.name)}</b><p class="small muted">${esc(h.prompt)}</p></div>`).join('')}</div>`:'<p class="muted">Nothing on your calendar this month. Change what you celebrate under You.</p>'}</article>
+ <article class="panel"><h3>Gather round</h3><p class="small muted">Table mode: pass the phone and share one good thing each. Made for holiday dinners and family nights.</p><button class="btn soft" style="margin-top:12px" data-act="table">Start table mode</button></article>
+ ${isPlus()?'':`<article class="panel" style="background:var(--tint)"><h3>Glow+</h3><p class="small">Unlimited Glows, every card design, Claude-written reflections and messages, and your full history.</p><button class="btn" style="margin-top:12px" data-act="paywall">Try 7 days free</button></article>`}
+ </aside></div>`;
+}
+function canSave(){return !!(U.draft.trim()||U.photo||U.tags.length);}
+function syncSave(){const b=$('#saveBtn');if(b)b.disabled=!canSave();}
+function onThisDay(){const now=new Date(),out=[];[[7,'A week ago'],[0,'A month ago'],[365,'A year ago']].forEach(([n,l])=>{let d;if(n===0){d=new Date(now);d.setMonth(d.getMonth()-1);}else d=addDays(now,-n);const k=dk(d);const e=S.entries.find(x=>dk(new Date(x.ts))===k);if(e)out.push([l,e]);});return out;}
+function itemHTML(e){return `<li class="item"><span class="dot" style="color:${orbColor(e)};background:${orbColor(e)}"></span><div class="body"><p>${esc(e.text||'A photo memory')}</p><span class="when">${fmt(e.ts)}</span></div></li>`;}
+function reflectionHTML(){
+ const wk=S.entries.filter(e=>Date.now()-e.ts<7*864e5);const r=S.profile.reflection;
+ if(wk.length<3&&!r)return `<article class="panel"><h3>Your weekly reflection</h3><p class="muted">After three glows this week, Glow writes a short note about what's been lighting you up. ${plural(Math.max(0,3-wk.length),'more glow')} to go.</p></article>`;
+ return `<article class="panel"><div class="row between"><h3>Your weekly reflection</h3>${r?`<span class="when">${fmt(r.ts)}</span>`:''}</div>${r?`<p class="quote" style="white-space:pre-line">${esc(r.text)}</p>`:'<p class="muted">You have enough glows this week for a reflection.</p>'}<div class="row" style="margin-top:10px"><button class="btn soft sm" data-act="reflect" id="reflBtn">${r?'Write a new one':'Write my reflection'}</button>${r?`<button class="link" data-act="copyRefl">Copy</button>`:''}</div></article>`;
+}
+
+/* ---------- WALL ---------- */
+function renderWall(v){
+ const now=new Date();U.wall=U.wall||{y:now.getFullYear(),m:now.getMonth()};const {y,m}=U.wall;
+ const key=y+'-'+pad(m+1),inM=S.entries.filter(e=>mk(new Date(e.ts))===key);
+ const q=U.q.toLowerCase();const list=S.entries.filter(e=>(!U.tag||(e.tags||[]).includes(U.tag)||(U.tag==='Received'&&e.kind==='received'))&&(!q||(e.text||'').toLowerCase().includes(q))).slice().reverse();
+ const isNow=y===now.getFullYear()&&m===now.getMonth();const used=[...new Set(S.entries.flatMap(e=>e.tags||[]))];
+ v.innerHTML=`<div class="hero big"><div class="hello"><h1>${MON[m]} ${y}</h1><p class="sub">${esc(THEMES[vis(m)].name)} · ${plural(inM.length,'light')}</p><div class="row" style="margin-top:14px"><button class="btn ghost sm" style="color:#fff;border-color:#ffffff55" data-act="wallPrev" aria-label="Previous month">← ${MS[(m+11)%12]}</button>${isNow?'':`<button class="btn ghost sm" style="color:#fff;border-color:#ffffff55" data-act="wallNext" aria-label="Next month">${MS[(m+1)%12]} →</button>`}</div></div>
+ <div class="fig">${sceneSVG(U.preview!=null?U.preview:vis(m),inM,{region:'wide',label:MON[m]+' jar, '+plural(inM.length,'light')+'. Tap a light to read it.'})}</div>
+ <div class="count"><button class="btn" data-act="recap">Your year in gratitude</button></div></div>
+ <div class="wrap"><div class="row between" style="margin-bottom:14px"><h2>Every glow</h2><span class="when">${plural(S.entries.length,'glow')} in total</span></div>
+ <div class="row" style="margin-bottom:12px"><label class="sr" for="wq">Search your glows</label><input class="t" id="wq" type="search" placeholder="Search your glows" value="${esc(U.q)}" style="max-width:420px"></div>
+ <div class="chips" style="margin-bottom:16px"><button class="chip" data-act="wtag" data-t="" aria-pressed="${!U.tag}">All</button>${[...used,'Received'].map(t=>`<button class="chip" data-act="wtag" data-t="${esc(t)}" aria-pressed="${U.tag===t}">${esc(t)}</button>`).join('')}</div>
+ ${list.length?`<ul class="list" id="wlist">${list.slice(0,200).map(e=>`<li class="item"><span class="dot" style="color:${orbColor(e)};background:${orbColor(e)}"></span><div class="body"><p>${esc(e.text||'A photo memory')}</p><div>${(e.tags||[]).map(t=>`<span class="tag">${esc(t)}</span>`).join('')}${e.kind==='received'?'<span class="tag">Received</span>':''}${e.kind==='news'?'<span class="tag">Good news</span>':''}${e.demo?'<span class="tag">Sample</span>':''}</div><span class="when">${fmt(e.ts,{weekday:'short',month:'short',day:'numeric',year:'numeric'})}${e.mood?' · '+MOODS[e.mood-1]:''}</span></div>${e.photo?`<img class="thumb" style="width:64px;height:64px" src="${esc(e.photo)}" alt="">`:''}<button class="btn ghost sm" data-act="openEntry" data-id="${esc(e.id)}">Open</button></li>`).join('')}</ul>`:`<div class="empty">${S.entries.length?'No glows match that search.':'Your jar is waiting for its first light. Add one from Today.'}</div>`}
+ </div>`;
+}
+function openEntry(id){
+ const e=S.entries.find(x=>x.id===id);if(!e)return;
+ const el=sheet(`<h2 style="margin-right:48px">${fmt(e.ts,{weekday:'long',month:'long',day:'numeric',year:'numeric'})}</h2>${e.prompt?`<p class="muted small" style="margin-top:6px">${esc(e.prompt)}</p>`:''}
+ ${e.photo?`<img src="${esc(e.photo)}" alt="Photo with this glow" style="width:100%;max-height:340px;object-fit:cover;border-radius:14px;margin-top:12px">`:''}
+ <label class="f" for="eText">Your glow</label><textarea class="t" id="eText">${esc(e.text||'')}</textarea>
+ <div class="chips" style="margin-top:10px" id="eTags">${TAGS.map(t=>`<button class="chip" data-t="${esc(t)}" aria-pressed="${(e.tags||[]).includes(t)}">${esc(t)}</button>`).join('')}</div>
+ <div class="row between" style="margin-top:18px"><button class="btn ghost" id="eDel" style="color:#b3261e">Delete</button><div class="row"><button class="btn ghost" id="eSend">Thank someone</button><button class="btn" id="eSave">Save</button></div></div>`,{label:'Glow'});
+ el.querySelectorAll('#eTags .chip').forEach(c=>c.onclick=()=>c.setAttribute('aria-pressed',c.getAttribute('aria-pressed')!=='true'));
+ el.querySelector('#eSave').onclick=()=>{e.text=el.querySelector('#eText').value.trim();e.tags=[...el.querySelectorAll('#eTags [aria-pressed=true]')].map(c=>c.dataset.t);saveEntry(e);closeLayer();rerender();toast('Saved');};
+ el.querySelector('#eSend').onclick=()=>{closeLayer();startSend({what:'',occasion:'thanks'});};
+ el.querySelector('#eDel').onclick=()=>{const i=S.entries.indexOf(e);S.entries.splice(i,1);dropEntry(e.id);closeLayer();rerender();toast('Glow deleted',()=>{S.entries.splice(i,0,e);saveEntry(e);rerender();});};
+}
+
+/* ---------- year recap ---------- */
+function recap(){
+ const y=new Date().getFullYear(),es=S.entries.filter(e=>new Date(e.ts).getFullYear()===y),ss=S.sent.filter(s=>new Date(s.ts).getFullYear()===y);
+ const byM=Array(12).fill(0);es.forEach(e=>byM[new Date(e.ts).getMonth()]++);const mx=Math.max(1,...byM);
+ const tc={};es.forEach(e=>(e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).slice(0,6);const tmx=top[0]?top[0][1]:1;
+ const stop=new Set('the a an and or but to of in on for with my me i is was it at this that so we our you your be just from by as are have had about all very really day today got made'.split(' '));
+ const wc={};es.forEach(e=>(e.text||'').toLowerCase().replace(/[^a-z\s']/g,' ').split(/\s+/).forEach(w=>{if(w.length>3&&!stop.has(w))wc[w]=(wc[w]||0)+1;}));const words=Object.entries(wc).sort((a,b)=>b[1]-a[1]).slice(0,8).map(x=>x[0]);
+ const best=es.filter(e=>e.mood===5&&e.text).slice(-3);const bm=byM.indexOf(Math.max(...byM));
+ const summary=`My ${y} in gratitude: ${plural(es.length,'glow')}, ${plural(ss.length,'thank-you')} sent, ${plural(daySet(es).size,'day')} with something good, longest streak ${plural(longest(es),'day')}.${top[0]?` Most grateful for: ${top.slice(0,3).map(t=>t[0]).join(', ')}.`:''}`;
+ sheet(`<h1 style="margin-right:48px">Your ${y} in gratitude</h1><p class="muted" style="margin:8px 0 18px">${es.length?`Your brightest month was ${MON[bm]}.`:'Add glows through the year and your recap fills itself in.'}</p>
+ <div class="stat3"><div><b>${es.length}</b>glows saved</div><div><b>${ss.length}</b>thank-yous sent</div><div><b>${daySet(es).size}</b>days with a glow</div><div><b>${longest(es)}</b>longest streak</div></div>
+ <h3 style="margin-top:22px">Month by month</h3><div class="mbar">${byM.map((n,i)=>`<div><i style="height:${n/mx*100}%" title="${MON[i]}: ${n}"></i>${MON[i][0]}</div>`).join('')}</div>
+ ${top.length?`<h3 style="margin-top:22px">What you were grateful for</h3>${top.map(([t,n])=>`<div class="hbar"><span>${esc(t)}</span><div class="bar"><i style="width:${n/tmx*100}%;background:${TAGC[t]||'var(--acc)'}"></i></div><span>${n}</span></div>`).join('')}`:''}
+ ${words.length?`<h3 style="margin-top:22px">Words that kept coming back</h3><div class="chips" style="margin-top:8px">${words.map(w=>`<span class="tag" style="font-size:14px">${esc(w)}</span>`).join('')}</div>`:''}
+ ${best.length?`<h3 style="margin-top:22px">Moments that glowed</h3>${best.map(e=>`<p class="quote">${esc(e.text)} <span class="when">${fmt(e.ts)}</span></p>`).join('')}`:''}
+ <div class="row" style="margin-top:18px"><button class="btn" id="rcCopy">Copy my recap</button></div>`,{wide:true,label:'Year in gratitude'}).querySelector('#rcCopy').onclick=()=>copy(summary,'Recap copied. Share it anywhere.');
+}
+
+/* ---------- SEND ---------- */
+function blankSend(){return {to:'',occasion:'thanks',what:'',tone:'heartfelt',msg:'',design:'jar',group:false,drafts:[],chainFrom:null,busy:false};}
+function startSend(p){U.send=Object.assign(blankSend(),p||{});location.hash='send';if(U.view==='send')rerender();}
+function templates(s){
+ const n=s.to||'friend',w=s.what.trim().replace(/[.!]+$/,''),you=w?(/^(you|your)\b/i.test(w)?w:'you '+w):'';
+ const o=s.occasion,T=THEMES[realM()].name;
+ const base={
+  thanks:[`${n}, I keep thinking about how ${you||'you showed up for me'}. It meant more than you know. Thank you for being exactly who you are.`,`Thank you, ${n}! ${you?'When '+you+', ':''}you made my week a whole lot brighter. I owe you one (or several).`,`Thank you, ${n}${you?', for the way '+you:''}. It mattered.`],
+  just:[`${n}, no reason, just this: I'm really grateful you're in my life. You make ordinary days better.`,`Hi ${n}! This is your official reminder that you're great. That's it. That's the message.`,`Thinking of you, ${n}. Thank you for being you.`],
+  bday:[`Happy birthday, ${n}! I'm so grateful for another year of you${you?', and for the way '+you:''}. I hope this year gives back everything you give.`,`Happy birthday, ${n}! Another lap around the sun and still the best. Cake is mandatory.`,`Happy birthday, ${n}. So glad you were born.`],
+  season:[`${n}, in this season of ${T.toLowerCase()}, you're one of the lights I'm most grateful for${you?'. Thank you for the way '+you:''}.`,`${n}! Sending you warm wishes and extra cheer this season. You deserve all of it.`,`Warm wishes, ${n}. Grateful for you this season.`],
+  teacher:[`${n}, thank you for the patience, the encouragement and the extra effort${you?', and especially for the way '+you:''}. You're making a difference that will last for years.`,`${n}, you made learning feel like an adventure. Thank you for every early morning and late night of grading!`,`Thank you, ${n}. You're a wonderful teacher.`],
+  care:[`${n}, thank you for your care, your skill and your kindness${you?', and for the way '+you:''}. You made a hard time easier, and I won't forget it.`,`${n}, you're a real-life hero with comfortable shoes. Thank you for everything you do.`,`Thank you for caring for us, ${n}.`],
+  work:[`${n}, I wanted to say thank you${you?' for the way '+you:''}. Working alongside you makes the hard days lighter and the good days better.`,`${n}, you're the reason our team runs smoothly (and the reason the snacks are good). Thank you!`,`Thanks, ${n}. Really appreciate you.`],
+  family:[`${n}, I don't say it often enough: thank you${you?' for the way '+you:''}. I'm so grateful we're family.`,`${n}! Thanks for putting up with me all these years. You're my favorite (don't tell the others).`,`Love you, ${n}. Thank you for everything.`],
+  stranger:[`To whoever needs to hear it: thank you${you?' for the way '+you:''}. Your kindness made my day, and I'm passing it on.`,`Thank you for the great service and the smile. You made my day better!`,`Thank you. You made a difference today.`]
+ }[o]||[];
+ return ['heartfelt','funny','short'].map((t,i)=>({tone:t,text:base[i]}));
+}
+function renderSend(v){
+ const s=U.send=U.send||blankSend(),m=realM();s.from=s.from||S.profile.name;
+ const left=isPlus()?null:Math.max(0,FREE.sends-thisMonth(S.sent));
+ const rem=reminders();
+ v.innerHTML=`<div class="wrap"><div class="row between" style="margin-bottom:18px"><div><h1>Send a Glow</h1><p class="muted" style="margin-top:6px">A thank-you card in under 20 seconds. They don't need the app to open it.</p></div>${left!=null?`<span class="when">${plural(left,'free Glow')} left this month</span>`:''}</div>
+ <div class="split"><div class="panel">
+  <label class="f" for="sTo">Who's it for?</label><input class="t" id="sTo" autocomplete="off" placeholder="Their name" value="${esc(s.to)}">
+  ${S.people.length?`<div class="chips" style="margin-top:8px">${S.people.slice(0,8).map(p=>`<button class="chip" data-act="pickPerson" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>`:''}
+  <label class="f" for="sOcc">Occasion</label><select class="t" id="sOcc">${OCC.map(([k,l])=>`<option value="${k}"${s.occasion===k?' selected':''}>${esc(l)}</option>`).join('')}</select>
+  <label class="f" for="sWhat">What did they do? A few words is enough.</label><input class="t" id="sWhat" placeholder="helped me move" value="${esc(s.what)}">
+  <div class="row" style="margin-top:12px"><button class="btn soft" data-act="drafts" id="draftBtn"${s.busy?' disabled':''}>${s.busy?'Writing…':U.sample?'Write it with Claude':'Suggest messages'}</button><span class="small muted">${U.sample&&!isPlus()?`${Math.max(0,FREE.ai-aiUsed())} of ${FREE.ai} free this month`:''}</span></div>
+  <div class="drafts" id="drafts">${s.drafts.map((d,i)=>`<button data-act="useDraft" data-i="${i}"><b>${esc(d.tone)}</b>${esc(d.text)}</button>`).join('')}</div>
+  <label class="f" for="sMsg">Message</label><textarea class="t" id="sMsg" rows="5" placeholder="Write from the heart, or pick a suggestion above.">${esc(s.msg)}</textarea>
+  <label class="f" for="sFrom">Sign it as</label><input class="t" id="sFrom" value="${esc(s.from)}" placeholder="Your name">
+  <label class="f">Card design</label><div class="designs">${DESIGNS.map(([k,l,p])=>`<button data-act="design" data-d="${k}" aria-pressed="${s.design===k}" aria-label="${l} design${p&&!isPlus()?' (Glow+)':''}">${cardArt(k,m,600,380)}${p&&!isPlus()?'<span class="lk">Glow+</span>':''}</button>`).join('')}</div>
+  <label class="switch" style="margin-top:10px"><span><b>Group card</b><br><span class="small muted">Friends can add their own notes before it's opened.</span></span><input type="checkbox" id="sGroup"${s.group?' checked':''}></label>
+  <div class="row" style="margin-top:16px"><button class="btn wide" data-act="sendGlow">Send this Glow</button></div>
+ </div>
+ <div class="sticky"><div id="preview">${cardHTML(Object.assign({},s,{month:m}))}</div><p class="note" style="margin-top:10px">${RT&&!APP_URL?'Card links turn on once this app is published.':'You get a private link to share by text, email or chat. You can also download the card as an image.'}</p></div></div>
+ <div class="grid2" style="margin-top:28px"><div class="panel"><div class="row between"><h2>Sent</h2><span class="when">${plural(S.sent.length,'Glow')}</span></div>${S.sent.length?`<ul class="list" style="margin-top:10px">${S.sent.slice(0,12).map(sentHTML).join('')}</ul>`:'<p class="muted">Glows you send will show up here, with whether they’ve been opened.</p>'}</div>
+ <div class="col"><div class="panel"><div class="row between"><h2>Your people</h2><button class="btn soft sm" data-act="addPerson">Add person</button></div>
+ ${rem.length?`<h3 style="margin:12px 0 6px">Reminders</h3><ul class="list">${rem.map(([p,why])=>`<li class="item"><span class="dot" style="color:var(--acc);background:var(--acc)"></span><div class="body"><b>${esc(p.name)}</b><p class="small muted">${esc(why)}</p></div><button class="btn sm" data-act="pickPerson" data-n="${esc(p.name)}" data-occ="${why.startsWith('Birthday')?'bday':'thanks'}">Send</button></li>`).join('')}</ul>`:''}
+ ${S.people.length?`<ul class="list" style="margin-top:12px">${S.people.map(p=>`<li class="item"><div class="body"><b>${esc(p.name)}</b><span class="small muted"> ${esc(p.rel||'')}</span><p class="when">${p.bday?'Birthday '+fmt(new Date(2000,+p.bday.slice(0,2)-1,+p.bday.slice(3)),{month:'long',day:'numeric'})+' · ':''}${p.last?'Last thanked '+fmt(p.last):'Not thanked yet'}</p></div><button class="btn ghost sm" data-act="editPerson" data-id="${esc(p.id)}">Edit</button></li>`).join('')}</ul>`:'<p class="muted" style="margin-top:8px">Add the people you love and Glow will remind you of birthdays and when it’s been a while since you said thanks.</p>'}
+ </div></div></div></div>`;
+ loadStatuses();
+}
+function sentHTML(x){const st=U.status[x.cardId]||{};return `<li class="item"><span class="dot" style="color:${st.opened?'#3bb273':'var(--line)'};background:${st.opened?'#3bb273':'transparent'}"></span><div class="body"><b>${esc(x.to)}</b><span class="when"> ${fmt(x.ts)}</span><p class="small">${esc((x.msg||'').slice(0,110))}${(x.msg||'').length>110?'…':''}</p><span class="small muted">${x.demo?'Sample':x.cardId?(st.opened?'Opened':'Not opened yet'):'Shared as text'}${st.sigs?` · ${plural(st.sigs,'signature')}`:''}${st.chain?` · inspired ${plural(st.chain,'more Glow')}`:''}</span></div>${x.cardId||x.link?`<button class="btn ghost sm" data-act="resend" data-id="${esc(x.id)}">Link</button>`:''}</li>`;}
+let statusAt=0;
+async function loadStatuses(){
+ if(!U.db||Date.now()-statusAt<20000)return;statusAt=Date.now();
+ const ids=S.sent.filter(s=>s.cardId&&!s.demo).slice(0,10).map(s=>s.cardId);let changed=false;
+ for(const id of ids){try{const d=await U.db.doc('cards/'+id).get();const v=d.exists?d.data():null;const sg=await U.db.collection('cards/'+id+'/sigs').limit(100).get();const ch=await U.db.collection('cards').where('chainFrom','==',id).limit(100).get();
+  const ns={opened:!!(v&&v.opened),sigs:sg.size,chain:ch.size};if(JSON.stringify(ns)!==JSON.stringify(U.status[id])){U.status[id]=ns;changed=true;}}catch(e){break;}}
+ if(changed&&U.view==='send'){const l=document.querySelector('#v-send .grid2 .list');if(l)l.innerHTML=S.sent.slice(0,12).map(sentHTML).join('');}
+}
+function reminders(){
+ const now=new Date(),out=[];S.people.forEach(p=>{if(p.bday){let d=new Date(now.getFullYear(),+p.bday.slice(0,2)-1,+p.bday.slice(3));if(d<addDays(now,-1))d.setFullYear(d.getFullYear()+1);const n=Math.round((d-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);if(n>=0&&n<=14){out.push([p,`Birthday ${n===0?'today':n===1?'tomorrow':'in '+n+' days'}`]);return;}}
+  if(!p.last||Date.now()-p.last>30*864e5)out.push([p,p.last?`It's been ${Math.round((Date.now()-p.last)/864e5)} days since you said thanks`:'You haven’t sent them a Glow yet']);});
+ return isPlus()?out.slice(0,6):out.slice(0,2);
+}
+const aiUsed=()=>S.profile.ai&&S.profile.ai.m===mk(new Date())?S.profile.ai.n:0;
+function personSheet(p){
+ const isNew=!p;p=p||{id:uid(),name:'',rel:'',bday:'',last:0};
+ const el=sheet(`<h2 style="margin-right:48px">${isNew?'Add someone':'Edit '+esc(p.name)}</h2><label class="f" for="pN">Name</label><input class="t" id="pN" value="${esc(p.name)}"><label class="f" for="pR">Who they are to you</label><input class="t" id="pR" placeholder="Sister, coworker, coach…" value="${esc(p.rel)}"><label class="f" for="pB">Birthday (optional)</label><input class="t" id="pB" type="date" value="${p.bday?'2000-'+p.bday:''}">
+ <div class="row between" style="margin-top:18px">${isNew?'<span></span>':'<button class="btn ghost" id="pDel" style="color:#b3261e">Remove</button>'}<button class="btn" id="pSave">Save</button></div>`,{label:'Person'});
+ el.querySelector('#pSave').onclick=()=>{const n=el.querySelector('#pN').value.trim();if(!n){el.querySelector('#pN').focus();return;}
+  if(isNew&&!isPlus()&&S.people.length>=FREE.people){closeLayer();paywall('Free accounts keep up to '+FREE.people+' people. Glow+ remembers everyone.');return;}
+  p.name=n;p.rel=el.querySelector('#pR').value.trim();const b=el.querySelector('#pB').value;p.bday=b?b.slice(5):'';if(isNew)S.people.push(p);saveProfile();closeLayer();rerender();};
+ const d=el.querySelector('#pDel');if(d)d.onclick=()=>{const i=S.people.indexOf(p);S.people.splice(i,1);saveProfile();closeLayer();rerender();toast('Removed '+p.name,()=>{S.people.splice(i,0,p);saveProfile();rerender();});};
+}
+async function sendGlow(){
+ const s=U.send;['to','what','msg','from'].forEach(k=>{const el=$('#s'+k[0].toUpperCase()+k.slice(1));if(el)s[k]=el.value;});
+ if(!s.to.trim()){$('#sTo').focus();toast('Add who it’s for');return;}
+ if(!s.msg.trim()){$('#sMsg').focus();toast('Write a message, or pick a suggestion');return;}
+ if(!isPlus()&&thisMonth(S.sent)>=FREE.sends){paywall('You’ve sent '+FREE.sends+' Glows this month. That’s a lot of light.');return;}
+ const card={v:1,to:s.to.trim(),msg:s.msg.trim(),from:(s.from||'').trim(),design:s.design,month:realM(),occasion:s.occasion,group:!!s.group,ts:Date.now(),chainFrom:s.chainFrom||null};
+ let cardId=null,link='';
+ if(U.db&&APP_URL){cardId=uid().replace(/[^a-z0-9]/g,'');try{await U.db.doc('cards/'+cardId).set(Object.assign({sender:U.uid,opened:false},card));link=APP_URL+'#card-'+cardId;}catch(e){cardId=null;}}
+ if(!cardId&&!RT)link=location.href.split('#')[0]+'#c='+b64e(JSON.stringify(card));
+ const rec={id:uid(),cardId,link:cardId?'':link,to:card.to,msg:card.msg,design:card.design,occasion:card.occasion,ts:card.ts,group:card.group,month:card.month};
+ S.sent.unshift(rec);const p=S.people.find(x=>x.name.toLowerCase()===card.to.toLowerCase());if(p)p.last=Date.now();saveProfile();
+ const first=S.sent.filter(x=>!x.demo).length===1;
+ U.send=blankSend();rerender();sentSheet(rec,card,link);
+ if(first&&!isPlus())setTimeout(()=>{if(!document.querySelector('[data-k=sent]'))return;const n=document.querySelector('[data-k=sent] .sheet');if(n)n.insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:16px;background:var(--tint)"><b>Your first Glow is on its way.</b><p class="small" style="margin-top:4px">With Glow+ you can send as many as you like, unlock every design and let Claude help with the words.</p><button class="btn sm" style="margin-top:10px" data-act="paywall">See Glow+</button></div>`);},600);
+}
+function sentSheet(rec,card,link){
+ const el=sheet(`<h2 style="margin-right:48px">Your Glow for ${esc(card.to)} is ready</h2><div style="margin:16px 0">${cardHTML(card)}</div>
+ ${link?`<label class="f" for="lnk">Private link${card.group?' (friends can sign it too)':''}</label><div class="linkbox"><input class="t" id="lnk" readonly value="${esc(link)}"><button class="btn" id="cpL">Copy link</button></div><p class="note" style="margin-top:6px">${RT?'Anyone you’ve shared this Glow app with can open the card.':'Anyone with the link can open the card.'}</p>`:`<p class="muted">Copy the message or download the card and send it however you like.</p>`}
+ <div class="row" style="margin-top:14px"><button class="btn ghost" id="cpM">Copy message</button><button class="btn ghost" id="dlC">Download image</button><button class="btn ghost" id="shC">Show full screen</button></div>`,{k:'sent',label:'Glow ready'});
+ const cl=el.querySelector('#cpL');if(cl)cl.onclick=()=>copy(link,'Link copied. Paste it into a text or email.');
+ el.querySelector('#cpM').onclick=()=>copy(`Dear ${card.to},\n\n${card.msg}\n\n${card.from?'With thanks, '+card.from:''}${link?'\n\n'+link:''}`,'Message copied');
+ el.querySelector('#dlC').onclick=async()=>{try{const b=await cardPNG(card);await saveFile('glow-for-'+card.to.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png',b);}catch(e){toast('Couldn’t make the image.');}};
+ el.querySelector('#shC').onclick=()=>{const t=document.createElement('div');t.className='table';t.dataset.k='full';t.style.background=card.design==='night'?THEMES[card.month].sky1:'#fff';t.innerHTML=`<button class="x" aria-label="Close" style="position:fixed">×</button><div style="width:min(960px,100%)">${cardHTML(card)}</div>`;t.querySelector('.x').onclick=()=>t.remove();$('#layer').appendChild(t);};
+}
+
+/* ---------- card page (recipient) ---------- */
+async function openCard(id){
+ const pg=cardShell();pg.querySelector('.in').innerHTML='<p style="text-align:center;margin-top:30vh">Opening your Glow…</p>';
+ let tries=0;while(RT&&!U.db&&tries<40&&U.sync!=='local'){await sleep(250);tries++;}
+ if(!U.db){pg.querySelector('.in').innerHTML=`<div class="panel"><h2>We couldn't open this Glow</h2><p class="muted" style="margin-top:8px">Sign in to Claude and make sure the Glow app has been shared with you, then open the link again.</p><a class="btn" style="margin-top:14px" href="#today">Go to Glow</a></div>`;return;}
+ try{const d=await U.db.doc('cards/'+id).get();if(!d.exists)throw 0;const c=JSON.parse(JSON.stringify(d.data()));showCard(c,id);
+  if(c.sender!==U.uid&&!c.opened){U.db.doc('cards/'+id).update({opened:true,openedAt:Date.now()}).catch(()=>{});}}
+ catch(e){pg.querySelector('.in').innerHTML=`<div class="panel"><h2>This Glow couldn't be found</h2><p class="muted" style="margin-top:8px">It may have been removed. You can still send one of your own.</p><a class="btn" style="margin-top:14px" href="#send">Send a Glow</a></div>`;}
+}
+function cardShell(){let pg=document.querySelector('.cardpage');if(!pg){pg=document.createElement('div');pg.className='cardpage';pg.setAttribute('role','dialog');pg.setAttribute('aria-label','A Glow for you');pg.innerHTML='<div class="in"></div>';document.body.appendChild(pg);}return pg;}
+async function showCard(c,id){
+ if(typeof c.month!=='number'||c.month<0||c.month>11)c.month=realM();if(!DESIGNS.some(d=>d[0]===c.design))c.design='glow';
+ const pg=cardShell();
+ pg.querySelector('.in').innerHTML=`<div class="row between"><span class="brand" style="font-size:22px">Glow</span><a class="btn ghost sm" style="color:#fff;border-color:#ffffff55" href="#today">Open Glow</a></div>
+ <h1 style="color:#fff">${c.from?esc(c.from)+' sent you a Glow':'Someone sent you a Glow'}</h1>${cardHTML(c)}
+ <div class="row"><button class="btn" data-act="keepCard">Save to my jar</button><button class="btn ghost" style="color:#fff;border-color:#ffffff66" data-act="sendBack">${c.from?'Send one back to '+esc(c.from):'Send one back'}</button><button class="btn ghost" style="color:#fff;border-color:#ffffff66" data-act="passIt">Pass it on</button></div>
+ ${c.group&&id?`<div class="panel"><h2>Notes from everyone</h2><ul class="list" id="sigs" style="margin-top:10px"><li class="muted">Loading notes…</li></ul><label class="f" for="sgN">Your name</label><input class="t" id="sgN" value="${esc(S.profile.name)}"><label class="f" for="sgM">Add your note</label><textarea class="t" id="sgM" placeholder="Add a few warm words"></textarea><button class="btn" style="margin-top:12px" data-act="sign">Add my note</button></div>`:''}`;
+ U.card={c,id};
+ if(c.group&&id)loadSigs(id);
+}
+async function loadSigs(id){try{const s=await U.db.collection('cards/'+id+'/sigs').orderBy('ts').limit(200).get();const l=$('#sigs');if(!l)return;l.innerHTML=s.size?'':'<li class="muted">No notes yet. Be the first.</li>';s.docs.forEach(d=>{const v=d.data()||{};const li=document.createElement('li');li.className='item';li.innerHTML='<div class="body"><b></b><p></p></div>';li.querySelector('b').textContent=String(v.name||'A friend');li.querySelector('p').textContent=String(v.msg||'');l.appendChild(li);});}catch(e){const l=$('#sigs');if(l)l.innerHTML='<li class="muted">Notes couldn’t load.</li>';}}
+
+/* ---------- WORLD ---------- */
+function renderWorld(v){
+ const m=realM(),now=new Date(),up=upcoming(60).slice(0,5),ev=EVENTS.filter(e=>new Date((e.e||e.s)+'T23:59')>=now).slice(0,4),w=U.world;
+ v.innerHTML=`<div class="hero"><div class="hello"><h1>Good in the world</h1><p class="sub">Real progress, kindness and wonder, with a way to say thanks for each.</p></div><div class="fig">${sceneSVG(TM(),[],{label:'A seasonal night scene'})}</div>
+ <div class="count">${w?`<b>${w.total.toLocaleString()}</b>lights added by ${plural(w.people,'person','people')} using Glow`:U.db?'<b>…</b>counting the world’s lights':'<b>Together</b>every Glow adds to the world’s count'}</div></div>
+ <div class="wrap"><div class="row between" style="margin-bottom:12px"><h2>Today's good news</h2><span class="note">Sample stories. The store version curates this feed daily from verified sources, with a link to each.</span></div>
+ <div class="news">${NEWS.map((n,i)=>`<article class="panel"><span class="cat">${esc(n.cat)}</span><h3>${esc(n.title)}</h3><p class="small muted">${esc(n.body)}</p><div class="row"><button class="btn soft sm" data-act="newsGrateful" data-i="${i}">Grateful for this</button><button class="link" data-act="newsThank" data-i="${i}">Thank someone like this</button></div></article>`).join('')}</div>
+ <div class="grid2" style="margin-top:24px"><div class="panel"><h2>On the world calendar</h2><p class="small muted" style="margin:4px 0 12px">Big shared moments, each with its own prompt and cards when it arrives.</p><div class="hol">${ev.map(e=>`<span class="d">${fmt(new Date(e.s+'T12:00'),{month:'short',year:'numeric'})}</span><div><b>${esc(e.name)}</b><p class="small muted">${esc(e.where)}${e.e?` · ${fmt(new Date(e.s+'T12:00'))}${e.approx?' (approx.)':''} to ${fmt(new Date(e.e+'T12:00'))}`:''}. ${esc(e.prompt)}</p></div>`).join('')}</div></div>
+ <div class="col"><div class="panel"><h3>This month together</h3>${w?`<div class="bignum" style="margin-top:6px">${w.mGlows.toLocaleString()}</div><p class="small muted">Glows sent this month by everyone on Glow.</p>`:'<p class="small muted">When you send Glows, they’re added to a live count shared by everyone using the app.</p>'}<p class="small" style="margin-top:10px"><b>${esc(THEMES[m].challenge.title)}:</b> ${esc(THEMES[m].challenge.desc)}</p></div>
+ <div class="panel"><h3>Holidays ahead</h3><div class="hol" style="margin-top:8px">${up.map(h=>`<span class="d">${fmt(h.date)}</span><div><b>${esc(h.name)}</b><p class="small muted">${esc(h.prompt)}</p></div>`).join('')||'<p class="muted">Nothing in the next two months.</p>'}</div><p class="note">Lunar holiday dates are approximate and can vary by region.</p></div></div></div></div>`;
+ loadWorld();
+}
+let worldAt=0;
+async function loadWorld(){
+ if(!U.db||Date.now()-worldAt<60000)return;worldAt=Date.now();
+ try{const s=await U.db.collection('stats').limit(1000).get();let total=0,people=0,mG=0;const m=mk(new Date());s.docs.forEach(d=>{const v=d.data()||{};const e=+v.entries||0,g=+v.glows||0;if(e+g>0)people++;total+=e+g;if(v.month===m)mG+=+v.mGlows||0;});U.world={total,people,mGlows:mG};if(U.view==='world')rerender();}catch(e){}
+}
+
+/* ---------- ME ---------- */
+function renderMe(v){
+ const p=S.profile,pl=p.plus,hasDemo=S.entries.some(e=>e.demo)||S.people.some(x=>x.demo)||S.sent.some(x=>x.demo);
+ const sy={ok:['ok','Synced privately to your Claude account'],connecting:['','Connecting…'],slow:['','Saved on this device. Cloud sync is slow to answer.'],off:['','Saved on this device. You can view this app but not save to it.'],local:['','Saved on this device']}[U.sync]||['','Saved on this device'];
+ v.innerHTML=`<div class="wrap"><h1 style="margin-bottom:18px">${p.name?esc(p.name):'You'}</h1><div class="grid2"><div class="col">
+ <div class="panel"><h2>Profile</h2><label class="f" for="mName">Your name</label><input class="t" id="mName" value="${esc(p.name)}">
+ <label class="f" for="mHemi">Where you live</label><select class="t" id="mHemi"><option value="N"${p.hemi!=='S'?' selected':''}>Northern Hemisphere</option><option value="S"${p.hemi==='S'?' selected':''}>Southern Hemisphere (seasons flip)</option></select>
+ <h3 style="margin:18px 0 4px">What you celebrate</h3><p class="small muted">Glow only shows the holidays you choose. Global days like World Gratitude Day are always on.</p>
+ ${CEL.map(([k,l])=>`<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-cel="${k}"${p.cel[k]!==false?' checked':''}></label>`).join('')}</div>
+ <div class="panel"><h2>Daily reminder</h2><p class="small muted" style="margin:4px 0 10px">Pick a time and add a daily Glow moment to your calendar. It takes 30 seconds a day.</p><div class="row"><label class="sr" for="mTime">Reminder time</label><input class="t" id="mTime" type="time" value="${esc(p.time||'20:30')}" style="max-width:160px"><button class="btn soft" data-act="ics">Add to my calendar</button></div></div>
+ <div class="panel"><h2>Seasons</h2><p class="small muted" style="margin:4px 0 10px">See how Glow looks in any month. Your jar always returns to the real season.</p><label class="sr" for="mPrev">Preview a month</label><select class="t" id="mPrev"><option value="">This month (${MON[realM()]})</option>${MON.map((n,i)=>`<option value="${i}"${U.preview===i?' selected':''}>${n}: ${esc(THEMES[i].name)}</option>`).join('')}</select>
+ <label class="switch" style="margin-top:10px"><span>Reduce motion</span><input type="checkbox" id="mRm"${p.rm?' checked':''}></label></div>
+ </div><aside class="col">
+ <div class="panel" style="${isPlus()?'':'background:var(--tint)'}"><h2>Glow+</h2>${isPlus()?`<p style="margin-top:6px">${pl.trial?'Free trial':'Active'}: ${pl.plan==='yearly'?'yearly':'monthly'} plan, ${pl.trial?'ends':'renews'} ${fmt(pl.until,{month:'long',day:'numeric',year:'numeric'})}.</p><button class="btn ghost" style="margin-top:12px" data-act="cancelPlus">Cancel Glow+</button>`:`<p class="small" style="margin-top:6px">Unlimited Glows, every card design, smart reminders, Claude-written messages and reflections.</p><button class="btn" style="margin-top:12px" data-act="paywall">Try 7 days free</button>`}</div>
+ <div class="panel"><h2>Your data</h2><p class="sync ${sy[0]}" style="margin:6px 0 10px"><i></i>${esc(sy[1])}</p><p class="small muted">Your journal is private to you. ${U.sync==='ok'?'Nobody else using this app, including its owner, can read it.':''} Cards you send are readable by anyone who can open this app.</p>
+ <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="export">Export my data</button><button class="btn ghost sm" data-act="import">Import</button>${hasDemo?'<button class="btn ghost sm" data-act="rmDemo">Remove sample data</button>':''}</div>
+ <button class="link" style="color:#b3261e;margin-top:10px" data-act="wipe">Delete everything</button></div>
+ <div class="panel"><h3>About Glow</h3><p class="small muted" style="margin-top:6px">Glow puts gratitude on autopilot: one prompt a day, a jar that fills with light, and thank-you cards that take seconds to send. Themes change every month and for the holidays you celebrate.</p></div>
+ </aside></div></div>`;
+}
+
+/* ---------- paywall ---------- */
+function paywall(reason){
+ let plan='yearly';
+ const el=sheet(`<h1 style="margin-right:48px">Glow+</h1><p class="muted" style="margin-top:8px">${esc(reason||'More ways to give, and a jar that remembers everything.')}</p>
+ <div class="plans" role="group" aria-label="Plan"><button data-p="yearly" aria-pressed="true"><span class="small muted">Yearly</span><b>$${PRICE.yearly}</b><span class="small">$${(PRICE.yearly/12).toFixed(2)} a month. Save ${Math.round((1-PRICE.yearly/(PRICE.monthly*12))*100)}%</span></button><button data-p="monthly" aria-pressed="false"><span class="small muted">Monthly</span><b>$${PRICE.monthly}</b><span class="small">Cancel any time</span></button></div>
+ <ul class="ticks"><li>Unlimited Glows and group cards</li><li>Every card design, including new holiday packs each month</li><li>Claude writes messages and weekly reflections with you</li><li>Smart reminders for birthdays and people you haven’t thanked</li><li>Three grace days to protect your streak</li><li>Your whole history, “on this day” and the full year recap</li></ul>
+ <button class="btn wide" id="trial">Start 7-day free trial</button><p class="note" style="margin-top:10px">Preview build: no payment is taken. The store version bills through the App Store, Google Play or Stripe.</p>`,{k:'pay',label:'Glow+'});
+ el.querySelectorAll('.plans button').forEach(b=>b.onclick=()=>{plan=b.dataset.p;el.querySelectorAll('.plans button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
+ el.querySelector('#trial').onclick=()=>{S.profile.plus={plan,trial:true,since:Date.now(),until:Date.now()+7*864e5};saveProfile();closeLayer('pay');rerender();toast('Glow+ trial started. Enjoy!');};
+}
+
+/* ---------- onboarding ---------- */
+function onboarding(step){
+ closeLayer('onb');const p=S.profile;
+ const steps=`<div class="steps">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+ let h='';
+ if(step===0)h=`${steps}<div style="height:170px;position:relative;border-radius:16px;overflow:hidden;background:var(--sky1)">${sceneSVG(TM(),[{id:'a',ts:0,mood:5},{id:'b',ts:0,mood:4,tags:['Family']},{id:'c',ts:0,tags:['Friends']},{id:'d',ts:0,tags:['Nature']},{id:'e',ts:0,mood:5}],{region:'center',label:'A gratitude jar',still:true})}</div><h1 style="margin-top:18px">Welcome to Glow</h1><p class="muted" style="margin:8px 0 6px">Thirty seconds a day. A jar that fills with light. Thank-you cards that take seconds to send.</p><label class="f" for="oName">What should we call you?</label><input class="t" id="oName" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name"><button class="btn wide" style="margin-top:18px" id="oNext">Continue</button>`;
+ if(step===1)h=`${steps}<h2>What do you celebrate?</h2><p class="muted" style="margin:6px 0 10px">Glow themes itself around the holidays you choose, and never assumes.</p>${CEL.map(([k,l])=>`<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-ocel="${k}"${p.cel[k]!==false?' checked':''}></label>`).join('')}<label class="f" for="oHemi">Where you live</label><select class="t" id="oHemi"><option value="N">Northern Hemisphere</option><option value="S"${p.hemi==='S'?' selected':''}>Southern Hemisphere</option></select><button class="btn wide" style="margin-top:18px" id="oNext">Continue</button>`;
+ if(step===2)h=`${steps}<h2>How would you like to start?</h2><p class="muted" style="margin:6px 0 16px">You can remove sample data any time under You.</p><div class="col"><button class="btn wide" id="oFresh">Start with an empty jar</button><button class="btn ghost wide" id="oDemo">Explore with sample glows</button></div>`;
+ const el=sheet(`<div class="onb">${h}</div>`,{k:'onb',noClose:true,label:'Welcome',noFocus:step===0});
+ const nx=el.querySelector('#oNext');
+ if(nx)nx.onclick=()=>{if(step===0){p.name=el.querySelector('#oName').value.trim().slice(0,40);}if(step===1){el.querySelectorAll('[data-ocel]').forEach(c=>p.cel[c.dataset.ocel]=c.checked);p.hemi=el.querySelector('#oHemi').value;}onboarding(step+1);};
+ const fin=demo=>{p.onboarded=true;if(demo)seedDemo();S.entries.forEach(e=>put('e-'+e.id,e));saveProfile();closeLayer('onb');location.hash='today';rerender();if(!demo)setTimeout(()=>{const t=$('#gText');t&&t.focus();},50);};
+ const f=el.querySelector('#oFresh');if(f){f.onclick=()=>fin(false);el.querySelector('#oDemo').onclick=()=>fin(true);}
+ const ni=el.querySelector('#oName');if(ni)ni.addEventListener('keydown',e=>{if(e.key==='Enter')nx.click();});
+}
+function seedDemo(){
+ const now=Date.now(),D=864e5,mkE=(d,text,tags,mood,extra)=>{const t=addDays(new Date(),-d);t.setHours(8+d%12,(d*17)%60,0,0);return Object.assign({id:uid(),ts:Math.min(t.getTime(),now-60e3),text,tags,mood,kind:'gratitude',demo:true},extra||{});};
+ const L=[[1,'Mom called just to hear about my day.',['Family'],5],[2,'First snow on the walk to work. Everything went quiet.',['Nature'],4],[3,'Priya covered my shift so I could make the recital.',['Friends','Work win'],5],[4,'Hot soup and a library book on a cold night.',['Small luxury'],4],[5,'The bus driver waited when he saw me running.',['A stranger'],4],[7,'Finished the hardest project of the quarter.',['Work win'],5],[8,'My knee felt strong on the long hike.',['Health'],4],[9,'Leo learned to ride without training wheels!',['Family'],5],[11,'Neighbors shoveled our whole sidewalk before we woke up.',['A stranger','Home'],5],[12,'Coffee with Sam: two hours that felt like ten minutes.',['Friends'],5],[13,'Rough day, but the sunset on the drive home helped.',['Nature'],2],[15,"Grandpa's recipe turned out right on the first try.",['Food','Family'],4],[17,'A quiet hour to read before anyone else was up.',['Small luxury'],4],[19,'Our team shipped on time and celebrated with pastries.',['Work win'],4],[20,'The dog’s whole-body wiggle when I got home.',['Pets'],5],[22,'Learned three new chords on the guitar.',['Learning'],4],[24,'Clean sheets day.',['Home','Small luxury'],4],[26,'A stranger complimented my scarf and it made my week.',['A stranger'],4],[28,'The doctor said the scan looks clear.',['Health'],5],[31,'Farmers market pears, still somehow perfect.',['Food'],4],[33,'Kids made breakfast (mostly toast) for us.',['Family'],5],[38,'Long call with my sister about nothing at all.',['Family'],5],[365,'Our first night in the new apartment.',['Home'],5]];
+ L.forEach(([d,t,g,m])=>S.entries.push(mkE(d,t,g,m)));
+ S.entries.push(mkE(6,'From Priya: Thank you for always making the team laugh, even on deadline days.',[],5,{kind:'received'}));
+ S.entries.sort((a,b)=>a.ts-b.ts);
+ const bd=dk(addDays(new Date(),9)).slice(5);
+ S.people.push({id:uid(),name:'Mom',rel:'Family',bday:bd,last:now-20*D,demo:true},{id:uid(),name:'Priya',rel:'Coworker',bday:'',last:now-41*D,demo:true},{id:uid(),name:'Sam',rel:'Best friend',bday:'',last:now-3*D,demo:true},{id:uid(),name:'Ms. Alvarez',rel:'Leo’s teacher',bday:'',last:0,demo:true});
+ S.sent.push({id:uid(),to:'Sam',msg:'Thank you for the two-hour coffee that fixed my whole week. You are the best listener I know.',design:'glow',occasion:'thanks',ts:now-3*D,demo:true,month:realM()},{id:uid(),to:'Mom',msg:'Thank you for every call that starts with "I just wanted to hear your voice."',design:'jar',occasion:'family',ts:now-20*D,demo:true,month:realM()});
+}
+
+/* ---------- Claude-powered writing ---------- */
+async function aiDrafts(){
+ const s=U.send;['to','what','msg','from'].forEach(k=>{const el=$('#s'+k[0].toUpperCase()+k.slice(1));if(el)s[k]=el.value;});
+ if(!U.sample){s.drafts=templates(s);rerender();return;}
+ if(!isPlus()&&aiUsed()>=FREE.ai){s.drafts=templates(s);rerender();paywall('You’ve used your '+FREE.ai+' free Claude-written messages this month. Here are some ready-made ones instead.');return;}
+ s.busy=true;rerender();
+ const occ=(OCC.find(o=>o[0]===s.occasion)||OCC[0])[1];
+ const prompt=`Write three short thank-you messages for a gratitude card.
+Recipient: ${s.to||'a friend'}
+Occasion: ${occ}
+What they did (from the sender, may be empty): ${s.what||'(not given)'}
+Season: ${MON[realM()]}, theme "${THEMES[realM()].name}"
+Rules: warm and specific, plain words, no clichés, no emoji, no hashtags, do not invent facts beyond what is given. Do not include a greeting line or a sign-off; the card adds "Dear name," and the sender's name.
+Return JSON only: an array of 3 objects {"tone": "heartfelt"|"funny"|"short", "text": string}. Heartfelt is 2-3 sentences, funny is 1-2 light sentences, short is under 12 words.`;
+ try{const r=await U.sample.json(prompt,{modelTier:'quick'});const arr=Array.isArray(r)?r:(r&&Array.isArray(r.messages)?r.messages:[]);
+  const clean=arr.filter(x=>x&&typeof x.text==='string').slice(0,3).map(x=>({tone:String(x.tone||'').slice(0,20)||'message',text:x.text.trim().slice(0,600)}));
+  s.drafts=clean.length?clean:templates(s);if(clean.length){S.profile.ai={m:mk(new Date()),n:aiUsed()+1};saveProfile();}}
+ catch(e){s.drafts=templates(s);if(e&&e.code==='rate_limited')toast('Claude is busy. Here are some ready-made messages.');}
+ s.busy=false;rerender();
+}
+function fallbackReflection(wk){
+ const tc={};wk.forEach(e=>(e.tags||[]).forEach(t=>tc[t]=(tc[t]||0)+1));const top=Object.entries(tc).sort((a,b)=>b[1]-a[1]).map(x=>x[0].toLowerCase());
+ const best=wk.filter(e=>e.text).sort((a,b)=>(b.mood||0)-(a.mood||0))[0];const days=daySet(wk).size;
+ return `This week you found something good on ${plural(days,'day')}${top.length?`, and most of it came from ${top.slice(0,2).join(' and ')}`:''}. ${best?`One moment stood out: “${best.text}”`:''}\nSmall things kept showing up for you. Keep noticing them.`;
+}
+async function reflect(){
+ const wk=S.entries.filter(e=>Date.now()-e.ts<7*864e5&&e.text);const btn=$('#reflBtn');
+ let text=null;
+ if(U.sample&&(isPlus()||aiUsed()<FREE.ai)){
+  if(btn){btn.disabled=true;btn.textContent='Writing…';}
+  const prompt=`Here are someone's gratitude journal entries from the past week:\n${wk.map(e=>'- '+e.text.slice(0,300)+(e.tags&&e.tags.length?' ['+e.tags.join(', ')+']':'')).join('\n')}\n\nWrite them a warm weekly reflection in exactly three sentences, in the second person. Name patterns you notice and one specific moment. Be sincere, not saccharine; no toxic positivity; acknowledge hard days if there are any. No emoji, no heading. Plain text only.`;
+  try{const r=await U.sample(prompt,{modelTier:'quick'});text=(r&&r.text||'').trim().slice(0,900);if(text){S.profile.ai={m:mk(new Date()),n:aiUsed()+1};}}catch(e){}
+ }
+ S.profile.reflection={text:text||fallbackReflection(wk.length?wk:S.entries.slice(-7)),ts:Date.now()};saveProfile();rerender();
+}
+
+/* ---------- actions ---------- */
+const A={
+ close:()=>closeLayer(),
+ tag:b=>{const t=b.dataset.t;U.tags=U.tags.includes(t)?U.tags.filter(x=>x!==t):[...U.tags,t];b.setAttribute('aria-pressed',U.tags.includes(t));syncSave();},
+ mood:b=>{U.mood=U.mood===+b.dataset.m?0:+b.dataset.m;document.querySelectorAll('.moods button').forEach(x=>x.setAttribute('aria-pressed',+x.dataset.m===U.mood));},
+ nextPrompt:()=>{U.pi++;const ps=prompts();$('#promptTxt').textContent=ps[U.pi%ps.length];},
+ photo:()=>$('#photoIn').click(),
+ rmPhoto:()=>{U.photo=null;rerender();},
+ mic:()=>{if(!U.dict)return;if(U.listening){U.dict.stop().catch(()=>{});return;}U.dict.start().catch(e=>{if(e&&e.code==='not_granted'){U.dict=null;rerender();}toast('Voice input isn’t available right now.');});},
+ saveGlow:()=>{if(!canSave())return;const ps=prompts();const e={id:uid(),ts:Date.now(),text:U.draft.trim().slice(0,2000),tags:U.tags.slice(),mood:U.mood||0,photo:U.photo||null,prompt:U.draft.trim()?ps[U.pi%ps.length]:'',kind:'gratitude'};
+  S.entries.push(e);saveEntry(e);U.saved=e.id;U.just=e.id;U.draft='';U.tags=[];U.mood=0;U.photo=null;U.partial='';rerender();scrollTo({top:0,behavior:S.profile.rm?'auto':'smooth'});setTimeout(()=>{U.just=null;},1200);},
+ another:()=>{U.saved=null;U.pi++;rerender();setTimeout(()=>{const t=$('#gText');t&&t.focus();},30);},
+ passOn:()=>{const e=S.entries.find(x=>x.id===U.saved);U.saved=null;startSend({});},
+ openEntry:b=>openEntry(b.dataset.id),
+ wallPrev:()=>{let {y,m}=U.wall;m--;if(m<0){m=11;y--;}U.wall={y,m};rerender();},
+ wallNext:()=>{let {y,m}=U.wall;m++;if(m>11){m=0;y++;}U.wall={y,m};rerender();},
+ wtag:b=>{U.tag=b.dataset.t;rerender();},
+ recap,
+ table:()=>{let i=Math.floor(Math.random()*TABLE.length),n=1;const t=document.createElement('div');t.className='table';t.dataset.k='table';t.setAttribute('role','dialog');t.setAttribute('aria-label','Table mode');
+  const draw=()=>{t.innerHTML=`<button class="x" aria-label="Close" style="position:fixed">×</button><p style="font-weight:800;color:#ffffffcc">Round ${n} · pass the phone to the next person</p><p class="q">${esc(TABLE[i%TABLE.length])}</p><button class="btn" id="tNext" style="min-height:56px;padding:0 32px;font-size:18px">Next person</button>`;t.querySelector('.x').onclick=()=>t.remove();t.querySelector('#tNext').onclick=A.tableNext;t.querySelector('#tNext').focus();};
+  A.tableNext=()=>{i++;n++;draw();};draw();$('#layer').appendChild(t);},
+ tableNext:()=>{},
+ paywall:()=>paywall(),
+ reflect,
+ copyRefl:()=>copy(S.profile.reflection.text,'Reflection copied'),
+ cancelPlus:async()=>{if(await ask('Cancel Glow+? You’ll keep everything you’ve saved.','Cancel Glow+')){S.profile.plus=null;saveProfile();rerender();}},
+ drafts:aiDrafts,
+ useDraft:b=>{const d=U.send.drafts[+b.dataset.i];if(!d)return;U.send.msg=d.text;const t=$('#sMsg');t.value=d.text;updPreview();t.focus();},
+ design:b=>{const d=b.dataset.d,pr=DESIGNS.find(x=>x[0]===d)[2];if(pr&&!isPlus()){paywall('The '+d+' design is part of Glow+, along with new holiday packs every month.');return;}U.send.design=d;document.querySelectorAll('.designs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.d===d));updPreview();},
+ pickPerson:b=>{if(U.view!=='send'){startSend({to:b.dataset.n,occasion:b.dataset.occ||'thanks'});return;}U.send.to=b.dataset.n;if(b.dataset.occ)U.send.occasion=b.dataset.occ;rerender();$('#sWhat')&&$('#sWhat').focus();},
+ addPerson:()=>personSheet(null),
+ editPerson:b=>personSheet(S.people.find(p=>p.id===b.dataset.id)),
+ sendGlow,
+ resend:b=>{const r=S.sent.find(x=>x.id===b.dataset.id);if(!r)return;const link=r.cardId?APP_URL+'#card-'+r.cardId:r.link;sentSheet(r,{to:r.to,msg:r.msg,from:S.profile.name,design:r.design,month:r.month??realM(),group:r.group},link);},
+ newsGrateful:b=>{const n=NEWS[+b.dataset.i];const e={id:uid(),ts:Date.now(),text:'Good news: '+n.title,tags:['Nature'].filter(()=>n.cat==='Planet'),mood:4,kind:'news'};S.entries.push(e);saveEntry(e);toast('Added to your jar');},
+ newsThank:b=>{const n=NEWS[+b.dataset.i];startSend({occasion:n.occ,what:n.what});},
+ keepCard:()=>{const c=U.card&&U.card.c;if(!c)return;const e={id:uid(),ts:Date.now(),text:(c.from?'From '+c.from+': ':'')+c.msg,tags:[],mood:5,kind:'received'};S.entries.push(e);saveEntry(e);toast('Saved to your jar. It’ll glow there forever.');},
+ sendBack:()=>{const c=U.card.c;document.querySelector('.cardpage')?.remove();startSend({to:c.from||'',occasion:'thanks',chainFrom:U.card.id||null});},
+ passIt:()=>{document.querySelector('.cardpage')?.remove();startSend({chainFrom:U.card.id||null});},
+ sign:async()=>{const n=$('#sgN').value.trim(),m=$('#sgM').value.trim();if(!m){$('#sgM').focus();return;}try{await U.db.collection('cards/'+U.card.id+'/sigs').add({name:n.slice(0,60)||'A friend',msg:m.slice(0,600),ts:Date.now()});$('#sgM').value='';toast('Your note was added');loadSigs(U.card.id);}catch(e){toast('You can read this card, but adding notes needs edit access to this Glow app.');}},
+ ics:async()=>{const t=($('#mTime').value||'20:30').split(':');S.profile.time=$('#mTime').value;saveProfile();const d=new Date();const st=`${d.getFullYear()}${pad(d.getMonth()+1)}${pad(d.getDate())}T${pad(t[0])}${pad(t[1])}00`;const now=new Date();const stamp=`${now.getUTCFullYear()}${pad(now.getUTCMonth()+1)}${pad(now.getUTCDate())}T${pad(now.getUTCHours())}${pad(now.getUTCMinutes())}00Z`;
+  const ics=['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Glow//Gratitude//EN','BEGIN:VEVENT','UID:glow-daily-'+uid()+'@glow','DTSTAMP:'+stamp,'DTSTART:'+st,'DURATION:PT5M','RRULE:FREQ=DAILY','SUMMARY:Your Glow moment','DESCRIPTION:30 seconds: one good thing from today. Open Glow and add it to your jar.','BEGIN:VALARM','TRIGGER:PT0M','ACTION:DISPLAY','DESCRIPTION:Your Glow moment','END:VALARM','END:VEVENT','END:VCALENDAR'].join('\r\n');
+  await saveFile('glow-daily-reminder.ics',new Blob([ics],{type:'text/calendar'}));},
+ export:()=>saveFile('glow-export-'+dk(new Date())+'.json',new Blob([JSON.stringify(S,null,1)],{type:'application/json'})),
+ import:()=>$('#importIn').click(),
+ rmDemo:async()=>{if(!(await ask('Remove all sample glows, people and cards?','Remove samples')))return;S.entries.filter(e=>e.demo).forEach(e=>put('e-'+e.id,null));S.entries=S.entries.filter(e=>!e.demo);S.people=S.people.filter(p=>!p.demo);S.sent=S.sent.filter(p=>!p.demo);saveProfile();rerender();toast('Sample data removed');},
+ wipe:async()=>{if(!(await ask('Delete everything? Your glows, people and settings will be gone for good.','Delete everything',true)))return;S.entries.forEach(e=>put('e-'+e.id,null));put('profile',null);S=blank();saveLocal();U.saved=null;U.preview=null;location.hash='today';rerender();}
+};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b,e);}});
+function updPreview(){const p=$('#preview');if(p)p.innerHTML=cardHTML(Object.assign({},U.send,{month:realM()}));}
+let pv=null;
+document.addEventListener('input',e=>{const t=e.target;
+ if(t.id==='gText'){U.draft=t.value;syncSave();}
+ else if(t.id==='wq'){U.q=t.value;clearTimeout(pv);pv=setTimeout(()=>{const pos=t.selectionStart;rerender();const n=$('#wq');n.focus();n.setSelectionRange(pos,pos);},250);}
+ else if(['sTo','sWhat','sMsg','sFrom'].includes(t.id)){U.send[{sTo:'to',sWhat:'what',sMsg:'msg',sFrom:'from'}[t.id]]=t.value;clearTimeout(pv);pv=setTimeout(updPreview,120);}
+});
+document.addEventListener('change',async e=>{const t=e.target;const p=S.profile;
+ if(t.id==='sOcc')U.send.occasion=t.value;
+ else if(t.id==='sGroup')U.send.group=t.checked;
+ else if(t.id==='mName'){p.name=t.value.trim().slice(0,40);saveProfile();}
+ else if(t.id==='mHemi'){p.hemi=t.value;saveProfile();rerender();}
+ else if(t.dataset.cel){p.cel[t.dataset.cel]=t.checked;saveProfile();}
+ else if(t.id==='mPrev'){U.preview=t.value===''?null:+t.value;rerender();}
+ else if(t.id==='mRm'){p.rm=t.checked;saveProfile();applyTheme();}
+ else if(t.id==='mTime'){p.time=t.value;saveProfile();}
+ else if(t.id==='photoIn'&&t.files[0]){try{U.photo=await shrink(t.files[0]);syncSave();rerender();}catch(err){toast('That photo couldn’t be read.');}t.value='';}
+ else if(t.id==='importIn'&&t.files[0]){try{const d=JSON.parse(await t.files[0].text());if(!d||!d.profile||!Array.isArray(d.entries))throw 0;if(!(await ask('Replace your current data with this file?','Replace')))return;S.entries.forEach(x=>put('e-'+x.id,null));S=Object.assign(blank(),d,{profile:Object.assign(blank().profile,d.profile)});S.entries.forEach(x=>put('e-'+x.id,x));saveProfile();rerender();toast('Imported '+plural(S.entries.length,'glow'));}catch(err){toast('That file isn’t a Glow export.');}t.value='';}
+});
+async function shrink(file){const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});const k=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.74);}
+
+/* ---------- boot ---------- */
+loadLocal();
+if(S.profile.plus&&S.profile.plus.until<Date.now())S.profile.plus=null;
+route();
+cloudBoot();
+}
+</script>
+</body>
+</html>
