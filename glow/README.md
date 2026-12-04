@@ -2,7 +2,9 @@
 
 A seasonal gratitude app: one prompt a day, a jar that fills with light, thank-you cards that take seconds to send, and a feed of good news. Every month and every holiday the user celebrates changes its look and prompts.
 
-**Live app:** https://claude.ai/artifact/QmVkL7fY9Z9f6h1yVSi5zq
+**Live app:** https://cmiller7.github.io/RBZ/glow/ (web, on GitHub Pages) and https://claude.ai/artifact/QmVkL7fY9Z9f6h1yVSi5zq (Claude artifact)
+
+GitHub Pages has no server for `api/`, so there Glow+ runs as a free preview. Billing switches on by itself on a host that runs the `api/` functions.
 
 `index.html` is the whole app, in one file. It runs in two places:
 

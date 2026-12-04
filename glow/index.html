@@ -212,7 +212,8 @@ const APP_URL = 'https://claude.ai/artifact/QmVkL7fY9Z9f6h1yVSi5zq';
 const PRICE = {monthly: 4.99, yearly: 39.99};
 const FREE = {sends: 5, ai: 3, people: 5};
 const RT = !!(window.claude && window.claude.use);
-const BILLING = !RT && /^https?:$/.test(location.protocol); // Stripe billing runs on the web build, served next to /api
+const WEB = !RT && /^https?:$/.test(location.protocol);
+let BILLING = false; // turns on once /api answers, so a static host (GitHub Pages) runs as a preview instead of sending people to a missing checkout
 const HERE = location.pathname.replace(/[^/]*$/, '');
 
 /* ---------- utilities ---------- */
@@ -879,8 +880,9 @@ function renderMe(v){
 /* ---------- billing (web build) ---------- */
 function gid(){if(!S.profile.gid){S.profile.gid=uid().replace(/[^a-z0-9]/g,'');saveProfile();}return S.profile.gid;}
 async function checkPlus(welcome){
- if(!BILLING)return false;
- try{const r=await fetch(HERE+'api/entitlement?id='+gid(),{cache:'no-store'});if(!r.ok)throw 0;const e=await r.json();
+ if(!WEB)return false;
+ try{const r=await fetch(HERE+'api/entitlement?id='+gid(),{cache:'no-store'});if(!r.ok||!/json/.test(r.headers.get('content-type')||''))throw 0;const e=await r.json();
+  if(!BILLING){BILLING=true;if(S.profile.plus&&!S.profile.plus.paid)S.profile.plus=null;}
   if(e.active){S.profile.plus={plan:e.plan,trial:!!e.trial,paid:true,until:e.until||Date.now()+864e5};}
   else if(S.profile.plus&&S.profile.plus.paid){S.profile.plus=null;}
   saveProfile();rerender();
@@ -1040,7 +1042,7 @@ loadLocal();
 if(S.profile.plus&&S.profile.plus.until<Date.now())S.profile.plus=null;
 route();
 cloudBoot();
-if(BILLING&&location.hash!=='#paid')checkPlus(false);
+if(WEB)checkPlus(false);
 }
 </script>
 </body>
