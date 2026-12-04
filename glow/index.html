@@ -775,24 +775,38 @@ function personSheet(p){
   p.name=n;p.rel=el.querySelector('#pR').value.trim();const b=el.querySelector('#pB').value;p.bday=b?b.slice(5):'';if(isNew)S.people.push(p);saveProfile();closeLayer();rerender();};
  const d=el.querySelector('#pDel');if(d)d.onclick=()=>{const i=S.people.indexOf(p);S.people.splice(i,1);saveProfile();closeLayer();rerender();toast('Removed '+p.name,()=>{S.people.splice(i,0,p);saveProfile();rerender();});};
 }
+let sending=false;
 async function sendGlow(){
+ if(sending)return;
+ try{
  const s=U.send;['to','what','msg','from'].forEach(k=>{const el=$('#s'+k[0].toUpperCase()+k.slice(1));if(el)s[k]=el.value;});
  if(!s.to.trim()){$('#sTo').focus();toast('Add who it’s for');return;}
  if(!s.msg.trim()){$('#sMsg').focus();toast('Write a message, or pick a suggestion');return;}
  if(!isPlus()&&thisMonth(S.sent)>=FREE.sends){paywall('You’ve sent '+FREE.sends+' Glows this month. That’s a lot of light.');return;}
+ sending=true;
  const card={v:1,to:s.to.trim(),msg:s.msg.trim(),from:(s.from||'').trim(),design:s.design,month:realM(),occasion:s.occasion,group:!!s.group,ts:Date.now(),chainFrom:s.chainFrom||null};
  let cardId=null,link='';
- if(U.db&&APP_URL){cardId=uid().replace(/[^a-z0-9]/g,'');try{await U.db.doc('cards/'+cardId).set(Object.assign({sender:U.uid,opened:false},card));link=APP_URL+'#card-'+cardId;}catch(e){cardId=null;}}
- if(!cardId&&!RT)link=location.href.split('#')[0]+'#c='+b64e(JSON.stringify(card));
+ if(U.db&&APP_URL){cardId=uid().replace(/[^a-z0-9]/g,'');link=APP_URL+'#card-'+cardId;}
+ else if(!RT)link=location.href.split('#')[0]+'#c='+b64e(JSON.stringify(card));
  const rec={id:uid(),cardId,link:cardId?'':link,to:card.to,msg:card.msg,design:card.design,occasion:card.occasion,ts:card.ts,group:card.group,month:card.month};
  S.sent.unshift(rec);const p=S.people.find(x=>x.name.toLowerCase()===card.to.toLowerCase());if(p)p.last=Date.now();saveProfile();
  const first=S.sent.filter(x=>!x.demo).length===1;
- U.send=blankSend();rerender();sentSheet(rec,card,link);
- if(first&&!isPlus())setTimeout(()=>{if(!document.querySelector('[data-k=sent]'))return;const n=document.querySelector('[data-k=sent] .sheet');if(n)n.insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:16px;background:var(--tint)"><b>Your first Glow is on its way.</b><p class="small" style="margin-top:4px">With Glow+ you can send as many as you like, unlock every design and let Claude help with the words.</p><button class="btn sm" style="margin-top:10px" data-act="paywall">See Glow+</button></div>`);},600);
+ U.send=blankSend();rerender();sentSheet(rec,card,link,!!cardId);
+ if(first&&!isPlus())setTimeout(()=>{const n=document.querySelector('[data-k=sent] .sheet');if(n)n.insertAdjacentHTML('beforeend',`<div class="panel" style="margin-top:16px;background:var(--tint)"><b>Your first Glow is on its way.</b><p class="small" style="margin-top:4px">With Glow+ you can send as many as you like, unlock every design and let Claude help with the words.</p><button class="btn sm" style="margin-top:10px" data-act="paywall">See Glow+</button></div>`);},600);
+ if(cardId){
+  // Show the card and its link straight away; save the card in the background and say how it went.
+  const note=t=>{const n=document.querySelector('[data-k=sent] #saveState');if(n)n.textContent=t;};
+  let done=false;const slow=setTimeout(()=>{if(!done)note('Still saving your card. Keep Glow open for a moment and the link will work.');},6000);
+  U.db.doc('cards/'+cardId).set(Object.assign({sender:U.uid,opened:false},card))
+   .then(()=>{done=true;clearTimeout(slow);note('Saved. Anyone you’ve shared this Glow app with can open the card.');})
+   .catch(()=>{done=true;clearTimeout(slow);rec.cardId=null;saveProfile();note('The link couldn’t be saved, so it won’t open yet. Copy the message or download the card and send that instead.');const lb=document.querySelector('[data-k=sent] .linkbox');if(lb)lb.remove();});
+ }
+ }catch(e){toast('Something went wrong sending that Glow. Please try again.');}
+ finally{sending=false;}
 }
-function sentSheet(rec,card,link){
+function sentSheet(rec,card,link,saving){
  const el=sheet(`<h2 style="margin-right:48px">Your Glow for ${esc(card.to)} is ready</h2><div style="margin:16px 0">${cardHTML(card)}</div>
- ${link?`<label class="f" for="lnk">Private link${card.group?' (friends can sign it too)':''}</label><div class="linkbox"><input class="t" id="lnk" readonly value="${esc(link)}"><button class="btn" id="cpL">Copy link</button></div><p class="note" style="margin-top:6px">${RT?'Anyone you’ve shared this Glow app with can open the card.':'Anyone with the link can open the card.'}</p>`:`<p class="muted">Copy the message or download the card and send it however you like.</p>`}
+ ${link?`<label class="f" for="lnk">Private link${card.group?' (friends can sign it too)':''}</label><div class="linkbox"><input class="t" id="lnk" readonly value="${esc(link)}"><button class="btn" id="cpL">Copy link</button></div><p class="note" id="saveState" role="status" style="margin-top:6px">${saving?'Saving your card…':RT?'Anyone you’ve shared this Glow app with can open the card.':'Anyone with the link can open the card.'}</p>`:`<p class="muted">Copy the message or download the card and send it however you like.</p>`}
  <div class="row" style="margin-top:14px"><button class="btn ghost" id="cpM">Copy message</button><button class="btn ghost" id="dlC">Download image</button><button class="btn ghost" id="shC">Show full screen</button></div>`,{k:'sent',label:'Glow ready'});
  const cl=el.querySelector('#cpL');if(cl)cl.onclick=()=>copy(link,'Link copied. Paste it into a text or email.');
  el.querySelector('#cpM').onclick=()=>copy(`Dear ${card.to},\n\n${card.msg}\n\n${card.from?'With thanks, '+card.from:''}${link?'\n\n'+link:''}`,'Message copied');
@@ -805,9 +819,10 @@ async function openCard(id){
  const pg=cardShell();pg.querySelector('.in').innerHTML='<p style="text-align:center;margin-top:30vh">Opening your Glow…</p>';
  let tries=0;while(RT&&!U.db&&tries<40&&U.sync!=='local'){await sleep(250);tries++;}
  if(!U.db){pg.querySelector('.in').innerHTML=`<div class="panel"><h2>We couldn't open this Glow</h2><p class="muted" style="margin-top:8px">Sign in to Claude and make sure the Glow app has been shared with you, then open the link again.</p><a class="btn" style="margin-top:14px" href="#today">Go to Glow</a></div>`;return;}
- try{const d=await U.db.doc('cards/'+id).get();if(!d.exists)throw 0;const c=JSON.parse(JSON.stringify(d.data()));showCard(c,id);
+ try{const d=await Promise.race([U.db.doc('cards/'+id).get(),sleep(12000).then(()=>{throw 'slow';})]);if(!d.exists)throw 0;const c=JSON.parse(JSON.stringify(d.data()));showCard(c,id);
   if(c.sender!==U.uid&&!c.opened){U.db.doc('cards/'+id).update({opened:true,openedAt:Date.now()}).catch(()=>{});}}
- catch(e){pg.querySelector('.in').innerHTML=`<div class="panel"><h2>This Glow couldn't be found</h2><p class="muted" style="margin-top:8px">It may have been removed. You can still send one of your own.</p><a class="btn" style="margin-top:14px" href="#send">Send a Glow</a></div>`;}
+ catch(e){if(e==='slow'){pg.querySelector('.in').innerHTML=`<div class="panel"><h2>This Glow is taking a while to open</h2><p class="muted" style="margin-top:8px">Check your connection and try again.</p><a class="btn" style="margin-top:14px" href="#card-${esc(id)}" data-act="retryCard" data-id="${esc(id)}">Try again</a></div>`;return;}
+  pg.querySelector('.in').innerHTML=`<div class="panel"><h2>This Glow couldn't be found</h2><p class="muted" style="margin-top:8px">It may have been removed. You can still send one of your own.</p><a class="btn" style="margin-top:14px" href="#send">Send a Glow</a></div>`;}
 }
 function cardShell(){let pg=document.querySelector('.cardpage');if(!pg){pg=document.createElement('div');pg.className='cardpage';pg.setAttribute('role','dialog');pg.setAttribute('aria-label','A Glow for you');pg.innerHTML='<div class="in"></div>';document.body.appendChild(pg);}return pg;}
 async function showCard(c,id){
@@ -983,6 +998,7 @@ const A={
  resend:b=>{const r=S.sent.find(x=>x.id===b.dataset.id);if(!r)return;const link=r.cardId?APP_URL+'#card-'+r.cardId:r.link;sentSheet(r,{to:r.to,msg:r.msg,from:S.profile.name,design:r.design,month:r.month??realM(),group:r.group},link);},
  newsGrateful:b=>{const n=NEWS[+b.dataset.i];const e={id:uid(),ts:Date.now(),text:'Good news: '+n.title,tags:['Nature'].filter(()=>n.cat==='Planet'),mood:4,kind:'news'};S.entries.push(e);saveEntry(e);toast('Added to your jar');},
  newsThank:b=>{const n=NEWS[+b.dataset.i];startSend({occasion:n.occ,what:n.what});},
+ retryCard:b=>openCard(b.dataset.id),
  keepCard:()=>{const c=U.card&&U.card.c;if(!c)return;const e={id:uid(),ts:Date.now(),text:(c.from?'From '+c.from+': ':'')+c.msg,tags:[],mood:5,kind:'received'};S.entries.push(e);saveEntry(e);toast('Saved to your jar. It’ll glow there forever.');},
  sendBack:()=>{const c=U.card.c;document.querySelector('.cardpage')?.remove();startSend({to:c.from||'',occasion:'thanks',chainFrom:U.card.id||null});},
  passIt:()=>{document.querySelector('.cardpage')?.remove();startSend({chainFrom:U.card.id||null});},
@@ -1018,6 +1034,8 @@ document.addEventListener('change',async e=>{const t=e.target;const p=S.profile;
 async function shrink(file){const url=URL.createObjectURL(file);const img=new Image();await new Promise((ok,no)=>{img.onload=ok;img.onerror=no;img.src=url;});const k=Math.min(1,720/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(url);return c.toDataURL('image/jpeg',.74);}
 
 /* ---------- boot ---------- */
+let errShown=0;const oops=()=>{if(Date.now()-errShown>8000){errShown=Date.now();toast('Something didn’t work. Please try that again.');}};
+addEventListener('error',oops);addEventListener('unhandledrejection',oops);
 loadLocal();
 if(S.profile.plus&&S.profile.plus.until<Date.now())S.profile.plus=null;
 route();
