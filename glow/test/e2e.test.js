@@ -90,3 +90,29 @@ test('Glow+ checkout: paywall goes to Stripe, the trial unlocks, Manage subscrip
   assert.deepEqual([...errors, ...second.errors], []);
   await page.close(); await second.page.close();
 });
+
+test('static host with no /api (GitHub Pages): Glow+ runs as a preview instead of opening a missing checkout', async () => {
+  const http = require('node:http'), fs = require('node:fs'), path = require('node:path');
+  const page404 = '<!doctype html><title>404</title>File not found';
+  const pages = http.createServer((req, res) => {
+    const p = new URL(req.url, 'http://x').pathname;
+    if (p === '/RBZ/glow/' || p === '/RBZ/glow/index.html') { res.setHeader('Content-Type', 'text/html'); return fs.createReadStream(path.join(__dirname, '..', 'index.html')).pipe(res); }
+    res.statusCode = 404; res.setHeader('Content-Type', 'text/html'); res.end(page404);
+  });
+  await new Promise(r => pages.listen(0, '127.0.0.1', r));
+  const page = await browser.newPage({ viewport: { width: 1200, height: 860 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  await page.goto(`http://127.0.0.1:${pages.address().port}/RBZ/glow/`);
+  await page.fill('#oName', 'Ava');
+  await page.click('#oNext'); await page.click('#oNext'); await page.click('#oFresh');
+  await page.click('.dnav a[href="#me"]');
+  assert.doesNotMatch(await page.locator('#v-me').innerText(), /Glow ID/);
+  await page.click('#v-me [data-act=paywall]');
+  assert.match(await page.locator('.sheet .note').innerText(), /Preview build/);
+  await page.click('#trial');
+  await page.waitForSelector('#plusBadge:not([hidden])');
+  assert.match(page.url(), /\/RBZ\/glow\//);
+  assert.deepEqual(errors, []);
+  await page.close(); pages.close();
+});
