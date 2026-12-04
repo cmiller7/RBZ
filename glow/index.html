@@ -212,6 +212,8 @@ const APP_URL = 'https://claude.ai/artifact/QmVkL7fY9Z9f6h1yVSi5zq';
 const PRICE = {monthly: 4.99, yearly: 39.99};
 const FREE = {sends: 5, ai: 3, people: 5};
 const RT = !!(window.claude && window.claude.use);
+const BILLING = !RT && /^https?:$/.test(location.protocol); // Stripe billing runs on the web build, served next to /api
+const HERE = location.pathname.replace(/[^/]*$/, '');
 
 /* ---------- utilities ---------- */
 const $ = s => document.querySelector(s);
@@ -579,6 +581,7 @@ const R={today:renderToday,wall:renderWall,send:renderSend,world:renderWorld,me:
 function route(){
  const h=decodeURIComponent(location.hash.slice(1));
  if(h.startsWith('card-')){openCard(h.slice(5));return;}
+ if(h==='paid'){history.replaceState(null,'','#today');checkPlus(true);U.view='today';rerender();return;}
  if(h.startsWith('c=')){try{showCard(JSON.parse(b64d(h.slice(2))),null);}catch(e){toast('That card link looks incomplete.');}return;}
  document.querySelectorAll('.cardpage').forEach(c=>c.remove());
  U.view=R[h]?h:'today';rerender();
@@ -850,12 +853,24 @@ function renderMe(v){
  <div class="panel"><h2>Seasons</h2><p class="small muted" style="margin:4px 0 10px">See how Glow looks in any month. Your jar always returns to the real season.</p><label class="sr" for="mPrev">Preview a month</label><select class="t" id="mPrev"><option value="">This month (${MON[realM()]})</option>${MON.map((n,i)=>`<option value="${i}"${U.preview===i?' selected':''}>${n}: ${esc(THEMES[i].name)}</option>`).join('')}</select>
  <label class="switch" style="margin-top:10px"><span>Reduce motion</span><input type="checkbox" id="mRm"${p.rm?' checked':''}></label></div>
  </div><aside class="col">
- <div class="panel" style="${isPlus()?'':'background:var(--tint)'}"><h2>Glow+</h2>${isPlus()?`<p style="margin-top:6px">${pl.trial?'Free trial':'Active'}: ${pl.plan==='yearly'?'yearly':'monthly'} plan, ${pl.trial?'ends':'renews'} ${fmt(pl.until,{month:'long',day:'numeric',year:'numeric'})}.</p><button class="btn ghost" style="margin-top:12px" data-act="cancelPlus">Cancel Glow+</button>`:`<p class="small" style="margin-top:6px">Unlimited Glows, every card design, smart reminders, Claude-written messages and reflections.</p><button class="btn" style="margin-top:12px" data-act="paywall">Try 7 days free</button>`}</div>
+ <div class="panel" style="${isPlus()?'':'background:var(--tint)'}"><h2>Glow+</h2>${isPlus()?`<p style="margin-top:6px">${pl.trial?'Free trial':'Active'}: ${pl.plan==='yearly'?'yearly':'monthly'} plan, ${pl.trial?'ends':'renews'} ${fmt(pl.until,{month:'long',day:'numeric',year:'numeric'})}.</p>${pl.paid?`<a class="btn ghost" style="margin-top:12px" href="${esc(HERE+'api/portal?id='+gid()+'&path='+encodeURIComponent(HERE))}">Manage subscription</a>`:'<button class="btn ghost" style="margin-top:12px" data-act="cancelPlus">Cancel Glow+</button>'}`:`<p class="small" style="margin-top:6px">Unlimited Glows, every card design, smart reminders, Claude-written messages and reflections.</p><button class="btn" style="margin-top:12px" data-act="paywall">Try 7 days free</button>`}${BILLING?`<p class="small muted" style="margin-top:14px">Your Glow ID: <b>${esc(gid())}</b>. Use it to restore Glow+ on another device.</p><div class="linkbox" style="margin-top:8px"><label class="sr" for="mRestore">Glow ID to restore</label><input class="t" id="mRestore" placeholder="Paste a Glow ID" autocomplete="off"><button class="btn ghost" data-act="restore">Restore</button></div>`:''}</div>
  <div class="panel"><h2>Your data</h2><p class="sync ${sy[0]}" style="margin:6px 0 10px"><i></i>${esc(sy[1])}</p><p class="small muted">Your journal is private to you. ${U.sync==='ok'?'Nobody else using this app, including its owner, can read it.':''} Cards you send are readable by anyone who can open this app.</p>
  <div class="row" style="margin-top:12px"><button class="btn ghost sm" data-act="export">Export my data</button><button class="btn ghost sm" data-act="import">Import</button>${hasDemo?'<button class="btn ghost sm" data-act="rmDemo">Remove sample data</button>':''}</div>
  <button class="link" style="color:#b3261e;margin-top:10px" data-act="wipe">Delete everything</button></div>
  <div class="panel"><h3>About Glow</h3><p class="small muted" style="margin-top:6px">Glow puts gratitude on autopilot: one prompt a day, a jar that fills with light, and thank-you cards that take seconds to send. Themes change every month and for the holidays you celebrate.</p></div>
  </aside></div></div>`;
+}
+
+/* ---------- billing (web build) ---------- */
+function gid(){if(!S.profile.gid){S.profile.gid=uid().replace(/[^a-z0-9]/g,'');saveProfile();}return S.profile.gid;}
+async function checkPlus(welcome){
+ if(!BILLING)return false;
+ try{const r=await fetch(HERE+'api/entitlement?id='+gid(),{cache:'no-store'});if(!r.ok)throw 0;const e=await r.json();
+  if(e.active){S.profile.plus={plan:e.plan,trial:!!e.trial,paid:true,until:e.until||Date.now()+864e5};}
+  else if(S.profile.plus&&S.profile.plus.paid){S.profile.plus=null;}
+  saveProfile();rerender();
+  if(welcome)toast(e.active?'Welcome to Glow+. Thank you!':'Your payment is still processing. Check back in a minute.');
+  return !!e.active;}catch(err){if(welcome)toast('We couldn\u2019t confirm Glow+ yet. It will update the next time you open Glow.');return false;}
 }
 
 /* ---------- paywall ---------- */
@@ -864,9 +879,9 @@ function paywall(reason){
  const el=sheet(`<h1 style="margin-right:48px">Glow+</h1><p class="muted" style="margin-top:8px">${esc(reason||'More ways to give, and a jar that remembers everything.')}</p>
  <div class="plans" role="group" aria-label="Plan"><button data-p="yearly" aria-pressed="true"><span class="small muted">Yearly</span><b>$${PRICE.yearly}</b><span class="small">$${(PRICE.yearly/12).toFixed(2)} a month. Save ${Math.round((1-PRICE.yearly/(PRICE.monthly*12))*100)}%</span></button><button data-p="monthly" aria-pressed="false"><span class="small muted">Monthly</span><b>$${PRICE.monthly}</b><span class="small">Cancel any time</span></button></div>
  <ul class="ticks"><li>Unlimited Glows and group cards</li><li>Every card design, including new holiday packs each month</li><li>Claude writes messages and weekly reflections with you</li><li>Smart reminders for birthdays and people you haven’t thanked</li><li>Three grace days to protect your streak</li><li>Your whole history, “on this day” and the full year recap</li></ul>
- <button class="btn wide" id="trial">Start 7-day free trial</button><p class="note" style="margin-top:10px">Preview build: no payment is taken. The store version bills through the App Store, Google Play or Stripe.</p>`,{k:'pay',label:'Glow+'});
+ <button class="btn wide" id="trial">Start 7-day free trial</button><p class="note" style="margin-top:10px">${BILLING?'Free for 7 days, then billed securely by Stripe. Cancel any time before the trial ends and you won\u2019t be charged.':'Preview build: no payment is taken. The web version bills through Stripe; the store versions through the App Store and Google Play.'}</p>`,{k:'pay',label:'Glow+'});
  el.querySelectorAll('.plans button').forEach(b=>b.onclick=()=>{plan=b.dataset.p;el.querySelectorAll('.plans button').forEach(x=>x.setAttribute('aria-pressed',x===b));});
- el.querySelector('#trial').onclick=()=>{S.profile.plus={plan,trial:true,since:Date.now(),until:Date.now()+7*864e5};saveProfile();closeLayer('pay');rerender();toast('Glow+ trial started. Enjoy!');};
+ el.querySelector('#trial').onclick=()=>{if(BILLING){location.href=HERE+'api/checkout?plan='+plan+'&id='+gid()+'&path='+encodeURIComponent(HERE);return;}S.profile.plus={plan,trial:true,since:Date.now(),until:Date.now()+7*864e5};saveProfile();closeLayer('pay');rerender();toast('Glow+ trial started. Enjoy!');};
 }
 
 /* ---------- onboarding ---------- */
@@ -956,6 +971,7 @@ const A={
  paywall:()=>paywall(),
  reflect,
  copyRefl:()=>copy(S.profile.reflection.text,'Reflection copied'),
+ restore:async()=>{const v=($('#mRestore').value||'').trim().toLowerCase();if(!/^[a-z0-9]{8,40}$/.test(v)){toast('That doesn\u2019t look like a Glow ID.');return;}S.profile.gid=v;saveProfile();const ok=await checkPlus(false);toast(ok?'Glow+ restored. Welcome back!':'No active Glow+ found for that ID.');},
  cancelPlus:async()=>{if(await ask('Cancel Glow+? You’ll keep everything you’ve saved.','Cancel Glow+')){S.profile.plus=null;saveProfile();rerender();}},
  drafts:aiDrafts,
  useDraft:b=>{const d=U.send.drafts[+b.dataset.i];if(!d)return;U.send.msg=d.text;const t=$('#sMsg');t.value=d.text;updPreview();t.focus();},
@@ -1006,6 +1022,7 @@ loadLocal();
 if(S.profile.plus&&S.profile.plus.until<Date.now())S.profile.plus=null;
 route();
 cloudBoot();
+if(BILLING&&location.hash!=='#paid')checkPlus(false);
 }
 </script>
 </body>

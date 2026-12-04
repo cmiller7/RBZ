@@ -1,0 +1,12 @@
+{
+  "name": "glow",
+  "private": true,
+  "description": "Glow: a seasonal gratitude app",
+  "scripts": {
+    "dev": "node dev.js",
+    "test": "node --test test/*.test.js"
+  },
+  "engines": {
+    "node": ">=18"
+  }
+}

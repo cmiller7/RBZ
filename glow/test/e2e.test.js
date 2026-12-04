@@ -1,0 +1,92 @@
+// End-to-end: the web build in a real browser, with a stand-in for Stripe.
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const { mockStripe } = require('./mock-stripe');
+const { createServer } = require('../dev');
+const { chromium } = require('playwright');
+
+let stripe, app, base, browser;
+test.before(async () => {
+  stripe = await mockStripe();
+  Object.assign(process.env, { STRIPE_API: stripe.url, STRIPE_SECRET_KEY: 'sk_test_glow', STRIPE_PRICE_MONTHLY: 'price_month', STRIPE_PRICE_YEARLY: 'price_year' });
+  app = createServer();
+  await new Promise(r => app.listen(0, '127.0.0.1', r));
+  base = `http://127.0.0.1:${app.address().port}`;
+  stripe.state.checkoutUrl = base + '/#paid'; // a finished checkout sends people back here
+  stripe.state.autoSubscribe = true;
+  browser = await chromium.launch();
+});
+test.after(async () => { await browser.close(); app.close(); stripe.server.close(); });
+
+async function freshPage() {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 860 } });
+  const errors = [];
+  page.on('pageerror', e => errors.push(e.message));
+  page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
+  await page.goto(base + '/');
+  await page.fill('#oName', 'Ava');
+  await page.click('#oNext'); await page.click('#oNext'); await page.click('#oFresh');
+  return { page, errors };
+}
+
+test('core flow: save a glow, see it in the jar, send a card, open it as the recipient', async () => {
+  const { page, errors } = await freshPage();
+  await page.fill('#gText', 'The bus driver waited for me');
+  await page.click('#v-today [data-act=tag][data-t="A stranger"]');
+  await page.click('#saveBtn');
+  await page.waitForSelector('text=Saved to your jar');
+  await page.click('.dnav a[href="#wall"]');
+  await page.waitForSelector('#wlist .item');
+  assert.equal(await page.locator('#wlist .item').count(), 1);
+  assert.match(await page.locator('#wlist').innerText(), /bus driver/);
+
+  await page.click('.dnav a[href="#send"]');
+  await page.waitForSelector('#sTo');
+  await page.fill('#sTo', 'Maya');
+  await page.fill('#sWhat', 'helped me move');
+  await page.click('#draftBtn');
+  await page.click('[data-act=useDraft] >> nth=0');
+  assert.match(await page.inputValue('#sMsg'), /helped me move/);
+  await page.click('[data-act=sendGlow]');
+  const link = await page.inputValue('#lnk');
+  assert.ok(link.startsWith(base + '/#c='));
+
+  const other = await browser.newPage();
+  await other.goto(link);
+  await other.waitForSelector('.cardpage');
+  assert.match(await other.locator('.cardpage h1').innerText(), /Ava sent you a Glow/);
+  assert.match(await other.locator('.cardpage .gcard').innerText(), /Dear Maya/);
+  await other.close();
+  assert.deepEqual(errors, []);
+  await page.close();
+});
+
+test('Glow+ checkout: paywall goes to Stripe, the trial unlocks, Manage subscription opens the portal', async () => {
+  const { page, errors } = await freshPage();
+  await page.click('.dnav a[href="#me"]');
+  await page.click('#v-me [data-act=paywall]');
+  await page.click('.plans button[data-p=monthly]');
+  assert.match(await page.locator('.sheet .note').innerText(), /billed securely by Stripe/);
+  await Promise.all([page.waitForURL(/#today$/), page.click('#trial')]);
+  await page.waitForSelector('#plusBadge:not([hidden])');
+  const call = stripe.state.calls.find(c => c.path === '/v1/checkout/sessions');
+  assert.equal(call.form['line_items[0][price]'], 'price_month');
+  assert.equal(call.form.success_url, base + '/#paid');
+
+  await page.click('.dnav a[href="#me"]');
+  await page.waitForSelector('#v-me.on');
+  assert.match(await page.locator('#v-me').innerText(), /Free trial: monthly plan/);
+  const manage = page.locator('#v-me a', { hasText: 'Manage subscription' });
+  assert.match(await manage.getAttribute('href'), /^\/api\/portal\?id=[a-z0-9]+&path=%2F$/);
+
+  // Restoring on a second device with the same Glow ID unlocks Glow+ there too.
+  const id = await page.locator('#v-me p b').first().innerText();
+  const second = await freshPage();
+  await second.page.click('.dnav a[href="#me"]');
+  await second.page.fill('#mRestore', id);
+  await second.page.click('[data-act=restore]');
+  await second.page.waitForSelector('#plusBadge:not([hidden])');
+  assert.deepEqual([...errors, ...second.errors], []);
+  await page.close(); await second.page.close();
+});
