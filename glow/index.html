@@ -279,7 +279,7 @@ const TAGS = ['Family','Friends','Health','Nature','Food','Work win','Home','A s
 const TAGC = {Family:'#ffb86b',Friends:'#ff8fab',Health:'#7ee0b5','Nature':'#9be15d',Food:'#ffd166','Work win':'#8ecbff',Home:'#ffc8a2','A stranger':'#c3a6ff','Small luxury':'#ffe29a',Learning:'#7fd8ff',Pets:'#f6b5ff',Faith:'#fff1c1',Received:'#ffc2dc',News:'#a0f0ff'};
 const MOODS = ['Heavy','Meh','Okay','Good','Glowing'];
 const TABLE = ["Something that made you smile this week","A person at this table you're grateful for, and why","A small thing you'd miss if it disappeared","A favorite memory with someone here","Something you're proud of this year","A kindness you saw recently","Something you're looking forward to","A lesson this year taught you","Someone not here tonight you'd like to thank","Your favorite thing about this time of year","A food you're grateful for","Something that surprised you this year","A place that feels like home","A skill someone here taught you","Something hard that turned out okay"];
-const OCC = [['thanks','Thank you'],['just','Just because'],['bday','Birthday'],['season','Season’s greetings'],['teacher','Teacher'],['care','Nurse or caregiver'],['work','Coworker'],['family','Family'],['stranger','Someone who served me']];
+const OCC = [['thanks','Thank you'],['love','I love you'],['just','Just because'],['bday','Birthday'],['season','Season’s greetings'],['teacher','Teacher'],['care','Nurse or caregiver'],['work','Coworker'],['family','Family'],['stranger','Someone who served me']];
 const DESIGNS = [['jar','Jar',0],['glow','Glow',0],['note','Note',0],['border','Border',1],['night','Night',1]];
 const NEWS = [
  {cat:'Planet',title:'Volunteers replant a coastal seagrass meadow',body:'Divers and school groups planted tens of thousands of seagrass shoots over a season, giving young fish a nursery again.',occ:'thanks',what:'gave your weekends to the planet'},
@@ -538,8 +538,9 @@ function cardArt(d,m,W,H){
  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice">${defs}${s}</svg>`;
 }
 const cardInk=(d,m)=>d==='night'?'#ffffff':mix(THEMES[m].deep,'#000000',.35);
+function signoff(c){return c.occasion==='love'?'All my love, ':'With thanks, ';}
 function cardHTML(c){
- const m=c.month??TM();return `<div class="gcard" style="--tc:${cardInk(c.design,m)}"><div class="art">${cardArt(c.design,m)}</div><div class="ct${c.design==='jar'?' nar':''}"><div class="to">${c.to?'Dear '+esc(c.to)+',':'Dear friend,'}</div><p class="msg${(c.msg||'').length>200?' long':''}">${esc(c.msg||'Your message will appear here.')}</p><div class="fr">${c.from?'With thanks, '+esc(c.from):''}</div></div></div>`;
+ const m=c.month??TM();return `<div class="gcard" style="--tc:${cardInk(c.design,m)}"><div class="art">${cardArt(c.design,m)}</div><div class="ct${c.design==='jar'?' nar':''}"><div class="to">${c.to?'Dear '+esc(c.to)+',':'Dear friend,'}</div><p class="msg${(c.msg||'').length>200?' long':''}">${esc(c.msg||'Your message will appear here.')}</p><div class="fr">${c.from?signoff(c)+esc(c.from):''}</div></div></div>`;
 }
 async function cardPNG(c){
  const m=c.month??TM(),W=1200,H=760,cv=document.createElement('canvas');cv.width=W;cv.height=H;const x=cv.getContext('2d');
@@ -552,7 +553,7 @@ async function cardPNG(c){
  const lh=(c.msg||'').length>200?48:58,total=70+lines.length*lh+70;let y=(H-total)/2+50;
  x.font='600 60px Fredoka, sans-serif';x.fillText('Dear '+(c.to||'friend')+',',L,y);y+=76;
  x.font=((c.msg||'').length>200?'700 34px':'700 42px')+' Nunito, sans-serif';lines.slice(0,9).forEach(l=>{x.fillText(l,L,y);y+=lh;});
- x.font='600 44px Fredoka, sans-serif';if(c.from)x.fillText('With thanks, '+c.from,L,y+20);
+ x.font='600 44px Fredoka, sans-serif';if(c.from)x.fillText(signoff(c)+c.from,L,y+20);
  return await new Promise(r=>cv.toBlob(r,'image/png'));
 }
 
@@ -713,6 +714,16 @@ function startSend(p){U.send=Object.assign(blankSend(),p||{});location.hash='sen
 function templates(s){
  const n=s.to||'friend',w=s.what.trim().replace(/[.!]+$/,''),you=w?(/^(you|your)\b/i.test(w)?w:'you '+w):'';
  const o=s.occasion,T=THEMES[realM()].name;
+ if(o==='love'){
+  // "the way you hum", "our Sunday walks" stay as they are; "you made me coffee" becomes "how you made me coffee"
+  const it=!w?'':/^(the|our|how|when|that|those|every|all|my)\b/i.test(w)?w:/^(you|your|we|i)\b/i.test(w)?'how '+w.replace(/^i\b/,'I'):'how you '+w;
+  return [
+   {tone:'heartfelt',text:it?`I don't say it enough, so I'm writing it down. I love you, ${n}. I love ${it}. I love the ordinary days, because you're in them. Of everything in my life, you're the part I'm most sure of.`:`I don't say it enough, so I'm writing it down. I love you, ${n}. Not only on the big days, but on the ordinary ones, when you're just across the room being you. Of everything in my life, you're the part I'm most sure of.`},
+   {tone:'simple',text:it?`Today I caught myself thinking about ${it}, and smiling. I love you, ${n}.`:`I thought about you today for no reason at all. That's how I know. I love you, ${n}.`},
+   {tone:'grateful',text:`Thank you for choosing me, in all the small ways you do it, every day. I love you, ${n}.`},
+   {tone:'short',text:`I love you, ${n}. I'm so glad it's you.`}
+  ];
+ }
  const base={
   thanks:[`${n}, I keep thinking about how ${you||'you showed up for me'}. It meant more than you know. Thank you for being exactly who you are.`,`Thank you, ${n}! ${you?'When '+you+', ':''}you made my week a whole lot brighter. I owe you one (or several).`,`Thank you, ${n}${you?', for the way '+you:''}. It mattered.`],
   just:[`${n}, no reason, just this: I'm really grateful you're in my life. You make ordinary days better.`,`Hi ${n}! This is your official reminder that you're great. That's it. That's the message.`,`Thinking of you, ${n}. Thank you for being you.`],
@@ -735,7 +746,7 @@ function renderSend(v){
   <label class="f" for="sTo">Who's it for?</label><input class="t" id="sTo" autocomplete="off" placeholder="Their name" value="${esc(s.to)}">
   ${S.people.length?`<div class="chips" style="margin-top:8px">${S.people.slice(0,8).map(p=>`<button class="chip" data-act="pickPerson" data-n="${esc(p.name)}">${esc(p.name)}</button>`).join('')}</div>`:''}
   <label class="f" for="sOcc">Occasion</label><select class="t" id="sOcc">${OCC.map(([k,l])=>`<option value="${k}"${s.occasion===k?' selected':''}>${esc(l)}</option>`).join('')}</select>
-  <label class="f" for="sWhat">What did they do? A few words is enough.</label><input class="t" id="sWhat" placeholder="helped me move" value="${esc(s.what)}">
+  <label class="f" for="sWhat" id="sWhatL">${s.occasion==='love'?'Something you love about them, or a moment only you two share. Optional.':'What did they do? A few words is enough.'}</label><input class="t" id="sWhat" placeholder="${s.occasion==='love'?'the way you hum when you cook':'helped me move'}" value="${esc(s.what)}">
   <div class="row" style="margin-top:12px"><button class="btn soft" data-act="drafts" id="draftBtn"${s.busy?' disabled':''}>${s.busy?'Writing…':U.sample?'Write it with Claude':'Suggest messages'}</button><span class="small muted">${U.sample&&!isPlus()?`${Math.max(0,FREE.ai-aiUsed())} of ${FREE.ai} free this month`:''}</span></div>
   <div class="drafts" id="drafts">${s.drafts.map((d,i)=>`<button data-act="useDraft" data-i="${i}"><b>${esc(d.tone)}</b>${esc(d.text)}</button>`).join('')}</div>
   <label class="f" for="sMsg">Message</label><textarea class="t" id="sMsg" rows="5" placeholder="Write from the heart, or pick a suggestion above.">${esc(s.msg)}</textarea>
@@ -810,7 +821,7 @@ function sentSheet(rec,card,link,saving){
  ${link?`<label class="f" for="lnk">Private link${card.group?' (friends can sign it too)':''}</label><div class="linkbox"><input class="t" id="lnk" readonly value="${esc(link)}"><button class="btn" id="cpL">Copy link</button></div><p class="note" id="saveState" role="status" style="margin-top:6px">${saving?'Saving your card…':RT?'Anyone you’ve shared this Glow app with can open the card.':'Anyone with the link can open the card.'}</p>`:`<p class="muted">Copy the message or download the card and send it however you like.</p>`}
  <div class="row" style="margin-top:14px"><button class="btn ghost" id="cpM">Copy message</button><button class="btn ghost" id="dlC">Download image</button><button class="btn ghost" id="shC">Show full screen</button></div>`,{k:'sent',label:'Glow ready'});
  const cl=el.querySelector('#cpL');if(cl)cl.onclick=()=>copy(link,'Link copied. Paste it into a text or email.');
- el.querySelector('#cpM').onclick=()=>copy(`Dear ${card.to},\n\n${card.msg}\n\n${card.from?'With thanks, '+card.from:''}${link?'\n\n'+link:''}`,'Message copied');
+ el.querySelector('#cpM').onclick=()=>copy(`Dear ${card.to},\n\n${card.msg}\n\n${card.from?signoff(card)+card.from:''}${link?'\n\n'+link:''}`,'Message copied');
  el.querySelector('#dlC').onclick=async()=>{try{const b=await cardPNG(card);await saveFile('glow-for-'+card.to.replace(/[^a-z0-9]+/gi,'-').toLowerCase()+'.png',b);}catch(e){toast('Couldn’t make the image.');}};
  el.querySelector('#shC').onclick=()=>{const t=document.createElement('div');t.className='table';t.dataset.k='full';t.style.background=card.design==='night'?THEMES[card.month].sky1:'#fff';t.innerHTML=`<button class="x" aria-label="Close" style="position:fixed">×</button><div style="width:min(960px,100%)">${cardHTML(card)}</div>`;t.querySelector('.x').onclick=()=>t.remove();$('#layer').appendChild(t);};
 }
@@ -934,7 +945,12 @@ async function aiDrafts(){
  if(!isPlus()&&aiUsed()>=FREE.ai){s.drafts=templates(s);rerender();paywall('You’ve used your '+FREE.ai+' free Claude-written messages this month. Here are some ready-made ones instead.');return;}
  s.busy=true;rerender();
  const occ=(OCC.find(o=>o[0]===s.occasion)||OCC[0])[1];
- const prompt=`Write three short thank-you messages for a gratitude card.
+ const love=s.occasion==='love';
+ const prompt=love?`Write four short "I love you" messages for a card to someone the sender is in love with.
+Recipient: ${s.to||'my love'}
+Something the sender loves about them, or a moment they share (may be empty): ${s.what||'(not given)'}
+Rules: romantic and sincere, never cheesy. Write the way a person actually talks to someone they love: plain words, one true specific thing, quiet confidence. Avoid clichés and greeting-card lines such as "my everything", "soulmate", "love of my life", "you complete me", "my rock", "heart skips a beat", "to the moon and back", "words can't express". No puns, no exclamation marks, no emoji, no grand promises, no comparisons to stars, oceans or fairy tales. Do not invent facts beyond what is given. Do not include a greeting line or a sign-off; the card adds "Dear name," and the sender's name.
+Return JSON only: an array of 4 objects {"tone": "heartfelt"|"simple"|"grateful"|"short", "text": string}. Heartfelt is 3-4 sentences, simple is 1-2 sentences, grateful thanks them for one real thing about being loved by them in 1-2 sentences, short is under 12 words. Each one must say "I love you".`:`Write three short thank-you messages for a gratitude card.
 Recipient: ${s.to||'a friend'}
 Occasion: ${occ}
 What they did (from the sender, may be empty): ${s.what||'(not given)'}
@@ -942,7 +958,7 @@ Season: ${MON[realM()]}, theme "${THEMES[realM()].name}"
 Rules: warm and specific, plain words, no clichés, no emoji, no hashtags, do not invent facts beyond what is given. Do not include a greeting line or a sign-off; the card adds "Dear name," and the sender's name.
 Return JSON only: an array of 3 objects {"tone": "heartfelt"|"funny"|"short", "text": string}. Heartfelt is 2-3 sentences, funny is 1-2 light sentences, short is under 12 words.`;
  try{const r=await U.sample.json(prompt,{modelTier:'quick'});const arr=Array.isArray(r)?r:(r&&Array.isArray(r.messages)?r.messages:[]);
-  const clean=arr.filter(x=>x&&typeof x.text==='string').slice(0,3).map(x=>({tone:String(x.tone||'').slice(0,20)||'message',text:x.text.trim().slice(0,600)}));
+  const clean=arr.filter(x=>x&&typeof x.text==='string').slice(0,love?4:3).map(x=>({tone:String(x.tone||'').slice(0,20)||'message',text:x.text.trim().slice(0,600)}));
   s.drafts=clean.length?clean:templates(s);if(clean.length){S.profile.ai={m:mk(new Date()),n:aiUsed()+1};saveProfile();}}
  catch(e){s.drafts=templates(s);if(e&&e.code==='rate_limited')toast('Claude is busy. Here are some ready-made messages.');}
  s.busy=false;rerender();
@@ -1022,7 +1038,7 @@ document.addEventListener('input',e=>{const t=e.target;
  else if(['sTo','sWhat','sMsg','sFrom'].includes(t.id)){U.send[{sTo:'to',sWhat:'what',sMsg:'msg',sFrom:'from'}[t.id]]=t.value;clearTimeout(pv);pv=setTimeout(updPreview,120);}
 });
 document.addEventListener('change',async e=>{const t=e.target;const p=S.profile;
- if(t.id==='sOcc')U.send.occasion=t.value;
+ if(t.id==='sOcc'){U.send.occasion=t.value;U.send.drafts=[];['to','what','msg','from'].forEach(k=>{const el=$('#s'+k[0].toUpperCase()+k.slice(1));if(el)U.send[k]=el.value;});rerender();$('#sOcc')&&$('#sOcc').focus();}
  else if(t.id==='sGroup')U.send.group=t.checked;
  else if(t.id==='mName'){p.name=t.value.trim().slice(0,40);saveProfile();}
  else if(t.id==='mHemi'){p.hemi=t.value;saveProfile();rerender();}
