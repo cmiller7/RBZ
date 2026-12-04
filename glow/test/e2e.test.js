@@ -116,3 +116,26 @@ test('static host with no /api (GitHub Pages): Glow+ runs as a preview instead o
   assert.deepEqual(errors, []);
   await page.close(); pages.close();
 });
+
+test('"I love you" occasion: its own prompt and sincere suggested messages', async () => {
+  const { page, errors } = await freshPage();
+  await page.click('.dnav a[href="#send"]');
+  await page.fill('#sTo', 'Sam');
+  await page.selectOption('#sOcc', 'love');
+  assert.match(await page.locator('#sWhatL').innerText(), /Something you love about them/);
+  assert.equal(await page.inputValue('#sTo'), 'Sam');
+  await page.fill('#sWhat', 'the way you hum when you cook');
+  await page.click('#draftBtn');
+  const drafts = await page.locator('#drafts button').allInnerTexts();
+  assert.equal(drafts.length, 4);
+  for (const d of drafts) assert.match(d, /I love you, Sam/);
+  assert.match(drafts[0], /I love the way you hum when you cook\./);
+  await page.click('[data-act=useDraft] >> nth=1');
+  await page.click('[data-act=sendGlow]');
+  const other = await browser.newPage();
+  await other.goto(await page.inputValue('#lnk'));
+  assert.match(await other.locator('.cardpage .gcard').innerText(), /Dear Sam[\s\S]*I love you, Sam[\s\S]*All my love, Ava/);
+  await other.close();
+  assert.deepEqual(errors, []);
+  await page.close();
+});
