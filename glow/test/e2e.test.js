@@ -26,7 +26,7 @@ async function freshPage() {
   page.on('console', m => { if (m.type() === 'error' && !/Failed to load resource/.test(m.text())) errors.push(m.text()); });
   await page.goto(base + '/');
   await page.fill('#oName', 'Ava');
-  await page.click('#oNext'); await page.click('#oNext'); await page.click('#oFresh');
+  await page.click('#oNext'); await page.click('#oFresh');
   return { page, errors };
 }
 
@@ -105,7 +105,7 @@ test('static host with no /api (GitHub Pages): Glow+ runs as a preview instead o
   page.on('pageerror', e => errors.push(e.message));
   await page.goto(`http://127.0.0.1:${pages.address().port}/RBZ/glow/`);
   await page.fill('#oName', 'Ava');
-  await page.click('#oNext'); await page.click('#oNext'); await page.click('#oFresh');
+  await page.click('#oNext'); await page.click('#oFresh');
   await page.click('.dnav a[href="#me"]');
   assert.doesNotMatch(await page.locator('#v-me').innerText(), /Glow ID/);
   await page.click('#v-me [data-act=paywall]');
@@ -138,4 +138,21 @@ test('"I love you" occasion: its own prompt and sincere suggested messages', asy
   await other.close();
   assert.deepEqual(errors, []);
   await page.close();
+});
+
+test('welcome is two steps: every holiday on, hemisphere from the time zone', async () => {
+  for (const [timezoneId, hemi, canada] of [['America/New_York', 'N', false], ['Australia/Sydney', 'S', false], ['America/Toronto', 'N', true]]) {
+    const page = await browser.newPage({ timezoneId });
+    await page.goto(base + '/');
+    await page.fill('#oName', 'Ava');
+    await page.click('#oNext');
+    await page.waitForSelector('#oFresh');
+    assert.equal(await page.locator('.onb .steps i').count(), 2);
+    await page.click('#oFresh');
+    const p = await page.evaluate(() => JSON.parse(Object.values(localStorage).find(v => v.includes('"onboarded":true'))).profile);
+    assert.equal(p.hemi, hemi, timezoneId);
+    assert.equal(p.cel.canada, canada, timezoneId);
+    for (const k of ['christian', 'jewish', 'muslim', 'hindu', 'lunar', 'kwanzaa']) assert.equal(p.cel[k], true, k);
+    await page.close();
+  }
 });

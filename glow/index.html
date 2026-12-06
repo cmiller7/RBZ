@@ -913,16 +913,23 @@ function paywall(reason){
 }
 
 /* ---------- onboarding ---------- */
+// New people start with every holiday on and the hemisphere guessed from their time zone (Northern if it can't tell).
+// Both can be changed under You.
+function placeDefaults(){
+ let tz='';try{tz=Intl.DateTimeFormat().resolvedOptions().timeZone||'';}catch(e){}
+ const south=/^(Australia|Antarctica)\/|^Pacific\/(Auckland|Chatham|Fiji|Tongatapu|Apia|Noumea|Efate|Port_Moresby|Guadalcanal|Rarotonga|Tahiti|Easter|Galapagos)$|^America\/(Argentina\/|Sao_Paulo|Santiago|Montevideo|Asuncion|La_Paz|Lima|Bahia|Recife|Fortaleza|Belem|Maceio|Manaus|Cuiaba|Campo_Grande|Porto_Velho|Rio_Branco|Araguaina|Punta_Arenas|Buenos_Aires|Cordoba|Mendoza)|^Africa\/(Johannesburg|Maputo|Harare|Lusaka|Windhoek|Gaborone|Maseru|Mbabane|Blantyre|Lubumbashi|Luanda|Dar_es_Salaam|Kigali|Bujumbura)$|^Indian\/(Antananarivo|Mauritius|Reunion|Mayotte|Comoro)$|^Asia\/(Jakarta|Makassar|Jayapura|Dili)$/.test(tz);
+ const canada=/^America\/(Toronto|Vancouver|Edmonton|Winnipeg|Halifax|St_Johns|Regina|Montreal|Moncton|Glace_Bay|Goose_Bay|Whitehorse|Dawson|Dawson_Creek|Yellowknife|Iqaluit|Rankin_Inlet|Cambridge_Bay|Inuvik|Swift_Current|Fort_Nelson|Creston|Atikokan|Nipigon|Thunder_Bay|Rainy_River|Resolute|Blanc-Sablon)$/.test(tz);
+ return {hemi:south?'S':'N',cel:Object.fromEntries(CEL.map(([k])=>[k,k==='canada'?canada:k==='us'?!canada:true]))};
+}
 function onboarding(step){
  closeLayer('onb');const p=S.profile;
- const steps=`<div class="steps">${[0,1,2].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
+ const steps=`<div class="steps">${[0,1].map(i=>`<i class="${i<=step?'on':''}"></i>`).join('')}</div>`;
  let h='';
  if(step===0)h=`${steps}<div style="height:170px;position:relative;border-radius:16px;overflow:hidden;background:var(--sky1)">${sceneSVG(TM(),[{id:'a',ts:0,mood:5},{id:'b',ts:0,mood:4,tags:['Family']},{id:'c',ts:0,tags:['Friends']},{id:'d',ts:0,tags:['Nature']},{id:'e',ts:0,mood:5}],{region:'center',label:'A gratitude jar',still:true})}</div><h1 style="margin-top:18px">Welcome to Glow</h1><p class="muted" style="margin:8px 0 6px">Thirty seconds a day. A jar that fills with light. Thank-you cards that take seconds to send.</p><label class="f" for="oName">What should we call you?</label><input class="t" id="oName" value="${esc(p.name)}" placeholder="Your first name" autocomplete="given-name"><button class="btn wide" style="margin-top:18px" id="oNext">Continue</button>`;
- if(step===1)h=`${steps}<h2>What do you celebrate?</h2><p class="muted" style="margin:6px 0 10px">Glow themes itself around the holidays you choose, and never assumes.</p>${CEL.map(([k,l])=>`<label class="switch"><span>${esc(l)}</span><input type="checkbox" data-ocel="${k}"${p.cel[k]!==false?' checked':''}></label>`).join('')}<label class="f" for="oHemi">Where you live</label><select class="t" id="oHemi"><option value="N">Northern Hemisphere</option><option value="S"${p.hemi==='S'?' selected':''}>Southern Hemisphere</option></select><button class="btn wide" style="margin-top:18px" id="oNext">Continue</button>`;
- if(step===2)h=`${steps}<h2>How would you like to start?</h2><p class="muted" style="margin:6px 0 16px">You can remove sample data any time under You.</p><div class="col"><button class="btn wide" id="oFresh">Start with an empty jar</button><button class="btn ghost wide" id="oDemo">Explore with sample glows</button></div>`;
+ if(step===1)h=`${steps}<h2>How would you like to start?</h2><p class="muted" style="margin:6px 0 16px">You can remove sample data any time, and choose which holidays Glow celebrates, under You.</p><div class="col"><button class="btn wide" id="oFresh">Start with an empty jar</button><button class="btn ghost wide" id="oDemo">Explore with sample glows</button></div>`;
  const el=sheet(`<div class="onb">${h}</div>`,{k:'onb',noClose:true,label:'Welcome',noFocus:step===0});
  const nx=el.querySelector('#oNext');
- if(nx)nx.onclick=()=>{if(step===0){p.name=el.querySelector('#oName').value.trim().slice(0,40);}if(step===1){el.querySelectorAll('[data-ocel]').forEach(c=>p.cel[c.dataset.ocel]=c.checked);p.hemi=el.querySelector('#oHemi').value;}onboarding(step+1);};
+ if(nx)nx.onclick=()=>{p.name=el.querySelector('#oName').value.trim().slice(0,40);Object.assign(p,placeDefaults());onboarding(1);};
  const fin=demo=>{p.onboarded=true;if(demo)seedDemo();S.entries.forEach(e=>put('e-'+e.id,e));saveProfile();closeLayer('onb');location.hash='today';rerender();if(!demo)setTimeout(()=>{const t=$('#gText');t&&t.focus();},50);};
  const f=el.querySelector('#oFresh');if(f){f.onclick=()=>fin(false);el.querySelector('#oDemo').onclick=()=>fin(true);}
  const ni=el.querySelector('#oName');if(ni)ni.addEventListener('keydown',e=>{if(e.key==='Enter')nx.click();});
