@@ -1,6 +1,6 @@
 # What Andrew Will Do for Mohawk: Forward-Looking Bullets (Draft)
 
-*Draft dated Dec 7, 2026. Mohawk facts come from public filings and news (sources below). `[Brackets]` mark Andrew's results, which still need to come from his résumé. The role is assumed to be VP, Internal Controls / Risk & Transformation.*
+*Draft dated Dec 7, 2026. Mohawk facts come from public filings and news (sources below). Andrew's results come from his résumé (Andrew Gerndt, Mohawk résumé draft). The role is assumed to be VP, Internal Controls / Risk & Transformation.*
 
 ## 1. Research Brief: Mohawk Today
 
@@ -36,29 +36,29 @@ Alongside the framework, the company announced:
 
 ## 2. Match Table
 
-| Mohawk need (source) | Andrew's proven result | Commitment |
+| Mohawk need (source) | Andrew's proven result (résumé) | Commitment |
 |---|---|---|
-| $60M restructuring savings by end-2027 (Q3 release and call) | `[savings or program he delivered]` | Track each action through to verified savings in the income statement |
-| Clean ICFR opinion during the CEO and CFO transition and restructuring (10-K, 8-Ks) | `[SOX/ICFR program result]` | A risk-based, automated SOX program and no surprises |
-| Portfolio review: reposition, fix or exit (strategy framework) | `[M&A, divestiture or integration result]` | Readiness on controls and reporting for any portfolio move |
-| Inflation and tariffs vs. about $40M a quarter of productivity (Q3, 10-K Item 1A) | `[cost or analytics result]` | Continuous monitoring that flags cost leakage early |
-| Fund initiatives by reallocation, not new opex (strategy framework) | `[automation / efficiency result]` | Self-funding automation |
-| A new leadership team that wants one view of risk | `[ERM / board reporting result]` | An integrated risk view tied to the four pillars |
+| Clean ICFR opinion through the CEO and CFO transition (10-K, 8-Ks) | Owns 500+ key controls covering all revenue at The Home Depot, with a positive result in the most recent external audit; COSO-based, three lines of defense aligned with the external auditor | No-surprises SOX through the transition |
+| $60M restructuring savings by end-2027 from simplification and warehouse consolidation (Q3) | Embedded controls in an SAP S/4HANA finance and inventory transformation; built a GRC remediation program | Savings achieved without opening control gaps |
+| Portfolio review: reposition, fix or exit (strategy framework) | Embedded controls and governance in an $18.25B acquisition; audited brand acquisitions and bottlers at Coca-Cola | Deal-ready controls for any portfolio move |
+| Fund initiatives by reallocation, not new opex (strategy framework) | Cut audit reporting time 25% and financial modeling effort 70% across 350+ resources | Efficiency that funds modernization |
+| Inflation, tariffs and productivity of ~$40M a quarter (Q3, 10-K Item 1A) | 35% efficiencies in financial and decision-support processes; analytics on inventory, opex, marketing and sales | Monitoring that protects margin |
+| Global footprint across three segments; a new team that wants one view of risk | Governance rotation across 20+ countries; grew a controls organization from 2 to 60; ERM at PwC | One integrated risk view for leadership |
 
 ## 3. Final Bullets (ready to paste)
 
-- **Will help turn Mohawk's $60M restructuring program into banked savings by end-2027**, tracking every warehouse-consolidation and simplification action to verified P&L impact, as Andrew did at `[Company]`, delivering `[$X savings]`.
-- **Will keep Mohawk's clean ICFR opinion intact through a CEO and CFO transition** by moving SOX testing to a risk-based, automated model, as he did at `[Company]`, cutting `[testing hours / audit fees by X%]`.
-- **Will make the portfolio review deal-ready** with controls, carve-out and integration playbooks for any business Mohawk repositions, fixes or exits, building on `[Company]`, where he `[integrated / separated X businesses]`.
-- **Will protect margins against inflation and tariffs** by adding analytics and continuous monitoring to the productivity engine to catch cost leakage early, as at `[Company]`, where he delivered `[result]`.
-- **Will fund new capability through reallocation rather than added opex**, consistent with leadership's guidance, using automation and a GRC platform to cut manual effort, as at `[Company]` (`[X hours / FTEs redeployed]`).
-- **Within 90 days, will give Paul De Cock, Nick Manthey and the Audit Committee one forward-looking view** of operational, tariff and transformation risk, tied to Mohawk's four strategic pillars.
+- **Will keep Mohawk's clean ICFR opinion intact through its CEO and CFO transition**, applying the COSO-based program Andrew runs at The Home Depot: 500+ key controls, all revenue covered, and a positive most recent external audit.
+- **Will make the $60M restructuring savings stick by end-2027**, redesigning controls as warehouses consolidate and processes simplify, as he did across Home Depot's SAP S/4HANA finance and inventory transformation.
+- **Will make the portfolio review deal-ready**, bringing the controls and governance Andrew embedded in Home Depot's $18.25 billion acquisition to any business Mohawk repositions, fixes or exits.
+- **Will fund modernization through efficiency, not new opex**, using the analytics and automation that cut audit reporting time 25% and modeling effort 70% across 350+ people at Coca-Cola.
+- **Will protect margins against inflation and tariffs** with continuous monitoring of inventory, operating expense and sales, building on governance routines that delivered 35% process efficiencies at Coca-Cola.
+- **Within 90 days, will give Paul De Cock, Nick Manthey and the Audit Committee one integrated view of risk** across Mohawk's global segments, drawing on 20+ countries of audit experience and a 60-person controls team he built.
 
 ## 4. Alternates
 
 **3-bullet email version:** use bullets 1, 2 and 3 above.
 
-**One-sentence value statement:** Andrew will help Mohawk's new leadership bank its restructuring savings, keep a clean controls record through transition and portfolio change, and fund modernization from efficiency, as he has done at `[Company]`.
+**One-sentence value statement:** Andrew keeps ICFR clean through transformation, having covered all revenue at The Home Depot through an SAP S/4HANA program and an $18.25 billion acquisition, and will bring the same discipline to Mohawk's leadership transition, restructuring and portfolio review.
 
 ## 5. Fact-Check List
 
@@ -67,7 +67,8 @@ Alongside the framework, the company announced:
 - ✅ $60M savings by end-2027, the Q3 figures and Q4 guidance: Q3 2026 release and call coverage.
 - ✅ Tariff risk factor and effective ICFR as of Dec 31, 2025: FY2025 10-K. Confirm the exact Item 9A wording in the filing.
 - ⚠️ The ~$40M-a-quarter productivity run rate comes from a summary of the earnings call. Verify it against the transcript.
-- ⚠️ Every `[bracket]` about Andrew needs his actual results and employer names.
+- ✅ All of Andrew's figures come from his résumé: 500+ controls, 2→60 team, $18.25B acquisition, SAP S/4HANA, 25% and 70% reductions, 350+ resources, 35% efficiencies, 20+ countries.
+- ⚠️ Bullet 2 claims Andrew redesigns controls during change, not that he delivered cost savings. The résumé has no restructuring-savings figure; add one if he has it.
 - ⚠️ The role is assumed. Adjust the bullets if the role is not internal controls, risk or transformation.
 
 ## Sources
